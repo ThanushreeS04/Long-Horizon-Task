@@ -34,6 +34,9 @@ class Executor:
         if contract["evidence"]:
             lines += ["", "Verified facts you may rely on:"]
             lines += [f"[{k}] {v}" for k, v in contract["evidence"].items()]
+        if contract.get("memory_context"):
+            lines += ["", "Relevant memory (lessons and earlier results):"]
+            lines += [f"- {m}" for m in contract["memory_context"]]
         if contract["last_rejection"]:
             lines += ["", f"Your previous attempt was rejected. {contract['last_rejection']}"]
         lines += ["", contract.get("rules") or step_rules(step)]   # natural mode supplies its own rules
@@ -94,7 +97,8 @@ class MEAAgent:
 
     def __init__(self, llm, memory_path, n_max=None, replan=True, router=None,
                  llm_replan="off", max_llm_replans=3, llm_audit=False, adapter=None,
-                 manager=None, auditor=None, executor=None, state_replanner=None, ask_fn=None):
+                 manager=None, auditor=None, executor=None, state_replanner=None, ask_fn=None,
+                 memory_hook=None):
         self.llm = llm
         self.replan = replan
         self.replanner = Replanner()
@@ -102,6 +106,7 @@ class MEAAgent:
         self.adapter = adapter or AgentAdapter(router or ModelRouter.single(llm))
         self.manager, self.auditor = manager or Manager(), auditor or Auditor()
         self.executor = executor or Executor(self.adapter.for_role("executor"))
+        self.memory_hook = memory_hook   # optional MemoryHook (lessons + retrieved facts)
         self.ask_fn = ask_fn          # human-in-the-loop: ask_fn(question) -> answer text or None
         self.n_max = n_max
         self.llm_replanner = (LLMReplanner(self.adapter, llm_replan, max_llm_replans)
@@ -175,6 +180,8 @@ class MEAAgent:
                 mem_s += time.perf_counter() - t0
                 break
             step = next(s for s in state["plan"] if s["id"] == contract["step_id"])
+            if self.memory_hook:
+                self.memory_hook.before_step(contract, step, state)
             result = self.executor.run(state["goal"], contract, step, stats)
             with self._timed("auditor", self.auditor):
                 audit = self.auditor.audit(contract, step, result, state)
@@ -182,6 +189,8 @@ class MEAAgent:
                 check = self.llm_audit.check(contract, step, result)
                 audit["evidence"]["llm_check"] = check
                 llm_checks.append({"step": step["id"], **check})
+            if self.memory_hook:
+                self.memory_hook.after_attempt(step, result, audit, state)
             rounds += 1
             stats.executed.append((step["id"], audit["verified"]))
             if audit["integrity"] != "clean":

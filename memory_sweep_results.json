@@ -1,0 +1,226 @@
+{
+ "recency (old)": {
+  "early/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 599
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 600
+  },
+  "middle/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 600
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 600
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 20,
+   "avg_chars": 608
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 20,
+   "avg_chars": 602
+  }
+ },
+ "window last 5": {
+  "early/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 231
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 232
+  },
+  "middle/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 232
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 232
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 20,
+   "avg_chars": 230
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 20,
+   "avg_chars": 229
+  }
+ },
+ "retriever bm25_only": {
+  "early/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 181
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  }
+ },
+ "retriever default .55/.20/.25": {
+  "early/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 181
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  }
+ },
+ "retriever relevance .8/.1/.1": {
+  "early/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 181
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  }
+ },
+ "retriever recency .2/.6/.2": {
+  "early/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 185
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  }
+ },
+ "retriever recency_only 0/1/0": {
+  "early/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 185
+  },
+  "early/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/lexical": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "middle/paraphrase": {
+   "recall": 0.0,
+   "stale_served": 0,
+   "avg_chars": 186
+  },
+  "late/lexical": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  },
+  "late/paraphrase": {
+   "recall": 1.0,
+   "stale_served": 0,
+   "avg_chars": 182
+  }
+ }
+}

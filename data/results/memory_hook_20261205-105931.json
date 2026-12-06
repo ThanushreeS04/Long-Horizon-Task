@@ -1,0 +1,110 @@
+{
+  "backend": "ollama",
+  "model": "qwen2.5:3b",
+  "settings": {
+    "sizes": [
+      10
+    ],
+    "trials": 1,
+    "conditions": [
+      "mea",
+      "mea+hook-strict",
+      "mea+hook-open"
+    ],
+    "interrupt_frac": 0.5,
+    "llm": "ollama",
+    "model": "qwen2.5:3b",
+    "hook_budget": 1200,
+    "fail_rate": 0.0,
+    "task": "Research three database options, compare their costs, and write a recommendation",
+    "seed": 0
+  },
+  "summary": [
+    {
+      "steps": 10,
+      "condition": "mea",
+      "trials": 1,
+      "completed": "1/1",
+      "verified_steps": 10.0,
+      "llm_calls": 10.0,
+      "rejected_attempts": 0.0,
+      "integrity_flags": 0.0,
+      "input_tokens": 1974.0,
+      "avg_prompt_tokens": 197.4,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 0.0
+    },
+    {
+      "steps": 10,
+      "condition": "mea+hook-strict",
+      "trials": 1,
+      "completed": "0/1",
+      "verified_steps": 8.0,
+      "llm_calls": 12.0,
+      "rejected_attempts": 4.0,
+      "integrity_flags": 3.0,
+      "input_tokens": 2321.0,
+      "avg_prompt_tokens": 193.4,
+      "recall_pct": 0.0,
+      "memory_lines_injected": 4.0
+    },
+    {
+      "steps": 10,
+      "condition": "mea+hook-open",
+      "trials": 1,
+      "completed": "1/1",
+      "verified_steps": 10.0,
+      "llm_calls": 12.0,
+      "rejected_attempts": 2.0,
+      "integrity_flags": 2.0,
+      "input_tokens": 4547.0,
+      "avg_prompt_tokens": 378.9,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 39.0
+    }
+  ],
+  "runs": [
+    {
+      "steps": 10,
+      "trial": 1,
+      "condition": "mea",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 10,
+      "rejected_attempts": 0,
+      "integrity_flags": 0,
+      "input_tokens": 1974,
+      "avg_prompt_tokens": 197.4,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 0
+    },
+    {
+      "steps": 10,
+      "trial": 1,
+      "condition": "mea+hook-strict",
+      "completed": 0,
+      "verified_steps": 8,
+      "llm_calls": 12,
+      "rejected_attempts": 4,
+      "integrity_flags": 3,
+      "input_tokens": 2321,
+      "avg_prompt_tokens": 193.4,
+      "recall_pct": 0.0,
+      "memory_lines_injected": 4
+    },
+    {
+      "steps": 10,
+      "trial": 1,
+      "condition": "mea+hook-open",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 12,
+      "rejected_attempts": 2,
+      "integrity_flags": 2,
+      "input_tokens": 4547,
+      "avg_prompt_tokens": 378.9,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 39
+    }
+  ]
+}
