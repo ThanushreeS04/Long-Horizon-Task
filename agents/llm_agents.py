@@ -260,8 +260,11 @@ class LLMMemoryAgent:
                 from .manager import acceptance_for      # lazy import: manager imports this module
                 rules = "Acceptance criteria:\n" + "\n".join(
                     f"- {a}" for a in acceptance_for(step)) + "\n" + rules
+            # plain-text retry note from the SAVED error log (survives a crash)
+            last_err = next((e for e in reversed(state["errors"]) if e["step_id"] == step["id"]), None)
+            retry_note = (f"\n\nYour previous attempt was rejected. {last_err['reason']}" if last_err else "")
             prompt = (f"Task goal: {state['goal']}\n\nCompact task memory (JSON):\n{json.dumps(ctx)}\n\n"
-                      f"Now do {step['id']}: {step['description']}\n{rules}")
+                      f"Now do {step['id']}: {step['description']}\n{rules}{retry_note}")
             result = _execute(self.llm, prompt, step, stats)
             audit = auditor.verify(step, result)
             stats.executed.append((step["id"], audit["verified"]))

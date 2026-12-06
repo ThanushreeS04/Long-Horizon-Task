@@ -22,6 +22,7 @@ from agents.mea import MEAAgent
 from agents.durable import make_durable
 from agents.content_checks import ContentAuditor, ContentManager, default_constraints
 from agents.durable import DurableMemoryManager, make_durable
+from agents.sandbox_auditor import SandboxAuditor
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -115,6 +116,8 @@ def mk_mea(llm, path, args):
     if args.language:
         kw["manager"] = ContentManager(default_constraints(args.language) + list(args.constraint or []))
         kw["auditor"] = ContentAuditor(args.language)
+    if args.sandbox:
+        kw["auditor"] = SandboxAuditor(args.language or "python")
     agent = MEAAgent(llm, path, replan=args.mea_replan, llm_replan=args.llm_replan,
                      llm_audit=args.llm_audit, **kw)
     return make_durable(agent) if args.durable else agent
@@ -157,6 +160,8 @@ def main():
     ap.add_argument("--task-id", default=None,
                     help="fixed task id. With --only mea --durable, running the same command again after a "
                          "crash or Ctrl+C RESUMES from data/durable_run instead of starting over")
+    ap.add_argument("--sandbox", action="store_true",
+                    help="MEA only: run code blocks and step tests in an isolated process")
     args = ap.parse_args()
 
     goal = args.task or input("Enter your task: ").strip()
