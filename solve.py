@@ -23,9 +23,11 @@ from agents.durable import make_durable
 from agents.content_checks import ContentAuditor, ContentManager, default_constraints
 from agents.durable import DurableMemoryManager, make_durable
 from agents.sandbox_auditor import SandboxAuditor
+from agents.memory_hook import MemoryHook
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
+HOOKS = []                         # memory hooks built during this run (for the summary)
 
 
 def merge(sessions):
@@ -109,6 +111,21 @@ def show_durable(agent, task_id, run_dir):
           if rep else "fresh start (nothing to reconcile)")
     print("Run files      :", ", ".join(sorted(p.name for p in run_dir.glob(task_id + "*"))))    
 
+def show_memory_hook(hooks, mode):
+    """What the memory hook did during the MEA run. Inspect the items with memory_inspect.py."""
+    banner(f"MEMORY HOOK  ({mode} mode)")
+    store = hooks[-1].store
+    items = list(store.items.values())
+    count = lambda kind, status: sum(1 for i in items if i.kind == kind and i.status == status)
+    print("Memory lines added to prompts :", sum(h.injected for h in hooks))
+    print("Facts kept / retired          :", f"{count('fact', 'active')} / "
+          f"{sum(1 for i in items if i.kind == 'fact' and i.status != 'active')}")
+    print("Lessons kept / retired        :", f"{count('lesson', 'active')} / "
+          f"{sum(1 for i in items if i.kind == 'lesson' and i.status != 'active')}")
+    print("Items file                    :", store.path)
+    print("Look inside                   :", f'python memory_inspect.py "{store.path}"')
+
+
 def mk_mea(llm, path, args):
     """Build the MEA agent. --language adds content checks and constraints,
     --durable adds journal, checkpoints and safe resume."""
@@ -118,6 +135,11 @@ def mk_mea(llm, path, args):
         kw["auditor"] = ContentAuditor(args.language)
     if args.sandbox:
         kw["auditor"] = SandboxAuditor(args.language or "python")
+    if args.memory_hook:
+        items = DATA / "memory_items" / (Path(path).stem + ".items.json")   # kept after the run
+        hook = MemoryHook(items, budget_chars=args.hook_budget, mode=args.memory_hook)
+        kw["memory_hook"] = hook
+        HOOKS.append(hook)
     agent = MEAAgent(llm, path, replan=args.mea_replan, llm_replan=args.llm_replan,
                      llm_audit=args.llm_audit, **kw)
     return make_durable(agent) if args.durable else agent
@@ -160,9 +182,17 @@ def main():
     ap.add_argument("--task-id", default=None,
                     help="fixed task id. With --only mea --durable, running the same command again after a "
                          "crash or Ctrl+C RESUMES from data/durable_run instead of starting over")
+    ap.add_argument("--memory-hook", choices=["strict", "open"], default=None,
+                    help="MEA only: add the memory hook. strict = lessons and facts the step may use; "
+                         "open = also relevant facts from any earlier step (costs more tokens)")
+    ap.add_argument("--hook-budget", type=int, default=1200,
+                    help="max characters of memory the hook adds to one prompt (default 1200)")
     ap.add_argument("--sandbox", action="store_true",
                     help="MEA only: run code blocks and step tests in an isolated process")
     args = ap.parse_args()
+    HOOKS.clear()
+    if args.memory_hook and args.only not in ("all", "mea"):
+        print("Note: --memory-hook only affects the MEA agent; use --only mea or --only all.")
 
     goal = args.task or input("Enter your task: ").strip()
     if not goal:
@@ -242,6 +272,8 @@ def main():
             if args.durable:
                 show_durable(mea2, task["task_id"], run_dir)
             results["mea"] = merge(sessions)
+            if args.memory_hook and HOOKS:
+                show_memory_hook(HOOKS, args.memory_hook)
     finally:
         tmp.cleanup()
 
