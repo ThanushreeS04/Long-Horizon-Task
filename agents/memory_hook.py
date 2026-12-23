@@ -8,7 +8,7 @@ mode="open":   relevant facts from any earlier step are retrieved too (real repo
 from pathlib import Path
 
 from .lessons import record_failure_lesson
-from .memory_items import ItemStore, Retriever
+from .memory_items import STALE, ItemStore, Retriever
 from .memory_trust import sanitize_untrusted
 
 
@@ -29,6 +29,7 @@ class MemoryHook:
         self.budget, self.mode, self.max_fact = budget_chars, mode, max_fact_chars
         self.last_context = []
         self.injected = 0                  # memory lines added to prompts so far (for benchmarks)
+        self.log = []                      # one record per step: budget, items shown and dropped
 
     @staticmethod
     def default_path(memory_path):
@@ -38,12 +39,20 @@ class MemoryHook:
     def _mine(self, task_id):
         return [i for i in self.store.active() if i.evidence.get("task") == task_id]
 
+    def sync(self, state):
+        """A fact is only valid while its step is verified. Retire facts of steps that are
+        pending again (rollback, stale evidence, or a crash before the step was committed)."""
+        pending = set(state.get("pending_step_ids", []))
+        return self.store.retire([i.id for i in self._mine(state["task_id"])
+                                  if i.kind == "fact" and i.step_id in pending], status=STALE)
+
     def before_step(self, contract, step, state):
         """Fills contract['memory_context'] (list of strings). Leaves evidence untouched."""
         task_id = state["task_id"]
         replaced = set(state.get("replaced_step_ids", []))
         if replaced:                                  # steps the plan dropped: their facts no longer apply
             self.store.retire([i.id for i in self._mine(task_id) if i.step_id in replaced])
+        self.sync(state)
         if self.grounding is not None:
             self.store.refresh_staleness(self.grounding.hash_of)
         allowed = {step["id"], *contract.get("depends_on", [])}
@@ -58,6 +67,7 @@ class MemoryHook:
             view.items[i.id] = i
         query = f"{step.get('description', '')} {contract.get('goal', '')}"
         budget = self.budget_fn(contract, step, state) if self.budget_fn else self.budget
+        uses = {i.id: i.uses for i in view.items.values()}
         ctx = self.retriever.build_context(view, query, budget, boost_steps={step["id"]})
         lines = [f"[{f['kind']}] {f['text']}" for f in ctx["key_facts"]]
         if ctx["older_facts_dropped"]:
@@ -65,6 +75,12 @@ class MemoryHook:
             lines.append(f"({ctx['older_facts_dropped']} older memory items not shown"
                          + (f"; recall ids: {ids}" if ids else "") + ")")
         self.last_context = lines
+        entry = {"step": step["id"], "budget_chars": budget,
+                 "shown": [i.id for i in view.items.values() if i.uses > uses[i.id]],
+                 "dropped": ctx["older_facts_dropped"]}
+        if getattr(self.budget_fn, "last", None):      # TieredBudget also says why
+            entry.update(self.budget_fn.last)
+        self.log.append(entry)
         self.injected += len(lines)
         if lines:
             contract["memory_context"] = lines

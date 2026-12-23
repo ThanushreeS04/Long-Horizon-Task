@@ -99,7 +99,7 @@ def main(argv=None):
         print(f"File not found: {path}")
         return 1
     try:
-        store = ItemStore(path)
+        store = ItemStore(path, read_only=True)
     except (ValueError, TypeError, KeyError) as exc:
         print(f"Could not read {path} as a memory items file ({type(exc).__name__}: {exc}).")
         return 1

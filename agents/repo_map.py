@@ -2,11 +2,22 @@
 Stdlib only. Lets memory items point at real files and be checked against the repo."""
 import ast
 import hashlib
+import re
 from pathlib import Path
 
 from .memory_items import bm25_scores
 
 SKIP_DIRS = {".git", "__pycache__", ".venv", "venv", "node_modules", ".agent-state", ".pytest_cache"}
+
+
+def mentioned_files(grounding):
+    """files_of for MemoryHook: the repo's .py files that a step or its result names."""
+    def files_of(step, result):
+        text = f"{step.get('description', '')}\n{result.get('message', '')}\n{result.get('output', '')}"
+        text = text.replace("\\", "/")
+        names = (p.relative_to(grounding.root).as_posix() for p in grounding.files())
+        return [n for n in names if re.search(rf"(?<![\w/.-]){re.escape(n)}(?![\w/-])", text)]
+    return files_of
 
 
 class RepoGrounding:

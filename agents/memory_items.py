@@ -13,6 +13,7 @@ import json
 import math
 import os
 import re
+import shutil
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
@@ -49,14 +50,42 @@ class MemoryItem:
 
 
 class ItemStore:
-    def __init__(self, path=None):
+    def __init__(self, path=None, read_only=False):
+        """A damaged file does not stop the agent: it is set aside as *.corrupt-<time> and the
+        last good copy (*.bak) is used, or the store starts empty. read_only=True changes
+        nothing on disk and raises instead."""
         self.path = Path(path) if path else None
         self.items = {}
-        self._seq = 0
+        self.recovered = None              # set to a message when a damaged file was replaced
         if self.path and self.path.exists():
-            for d in json.loads(self.path.read_text(encoding="utf-8")):
-                self.items[d["id"]] = MemoryItem(**d)
-            self._seq = max((i.seq for i in self.items.values()), default=0)
+            try:
+                self.items = self._load(self.path)
+            except (ValueError, TypeError, KeyError):
+                if read_only:
+                    raise
+                self._recover()
+        self._seq = max((i.seq for i in self.items.values()), default=0)
+
+    @staticmethod
+    def _load(path):
+        data = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(data, list):
+            raise ValueError("items file must hold a list")
+        return {d["id"]: MemoryItem(**d) for d in data}
+
+    def _backup_path(self):
+        return self.path.with_suffix(self.path.suffix + ".bak")
+
+    def _recover(self):
+        aside = self.path.with_name(f"{self.path.name}.corrupt-{time.time_ns()}")
+        self.path.replace(aside)
+        try:
+            self.items = self._load(self._backup_path())
+            source = "restored from backup"
+        except (OSError, ValueError, TypeError, KeyError):
+            self.items, source = {}, "started empty"
+        self.recovered = f"damaged items file moved to {aside.name}; {source}"
+        self.save()
 
     def add(self, kind, text, step_id="", importance=0.5, files=None, evidence=None,
             supersedes=""):
@@ -114,6 +143,8 @@ class ItemStore:
             json.dump([asdict(i) for i in self.items.values()], f, indent=1)
             f.flush()
             os.fsync(f.fileno())
+        if self.path.exists():                   # keep the previous good version
+            shutil.copy2(self.path, self._backup_path())
         for attempt in range(8):                 # Windows may lock the file briefly
             try:
                 tmp.replace(self.path)

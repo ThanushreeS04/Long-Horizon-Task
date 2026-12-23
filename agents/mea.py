@@ -189,8 +189,6 @@ class MEAAgent:
                 check = self.llm_audit.check(contract, step, result)
                 audit["evidence"]["llm_check"] = check
                 llm_checks.append({"step": step["id"], **check})
-            if self.memory_hook:
-                self.memory_hook.after_attempt(step, result, audit, state)
             rounds += 1
             stats.executed.append((step["id"], audit["verified"]))
             if audit["integrity"] != "clean":
@@ -198,6 +196,8 @@ class MEAAgent:
             t0 = time.perf_counter()
             state = self.memory.record_attempt(state, step, result, audit)
             mem_s += time.perf_counter() - t0
+            if self.memory_hook:                 # only after the step is committed to the state
+                self.memory_hook.after_attempt(step, result, audit, state)
             if audit["verified"]:
                 done += 1
                 stats.step_outputs[step["id"]] = result["output"]

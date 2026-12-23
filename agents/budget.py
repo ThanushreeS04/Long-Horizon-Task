@@ -16,3 +16,34 @@ def count_tokens(text, provider_reported=None):
     if provider_reported is not None:
         return int(provider_reported), "provider_reported"
     return max(1, len(str(text)) // 4), "estimated"
+
+
+# Share of the base budget each tier allows.
+TIER_SCALE = {0: 1.0, 1: 0.7, 2: 0.45}
+
+
+def context_tier(failures, replans, pressure=0.0):
+    """(tier, reason). failures: rejected attempts on this step. pressure: share of a token
+    budget already used (0 if there is none). The idea of tightening context under pressure
+    follows agent/context.py in github.com/d4rk3stV0id/AdaLongHorizon; the triggers differ."""
+    for tier, f, r, p in ((2, 2, 2, 0.75), (1, 1, 1, 0.50)):
+        why = [name for name, hit in (("failed_attempts", failures >= f),
+                                      ("replans", replans >= r),
+                                      ("token_pressure", pressure >= p)) if hit]
+        if why:
+            return tier, "+".join(why)
+    return 0, "no_pressure"
+
+
+class TieredBudget:
+    """budget_fn for MemoryHook: a smaller memory section when the run is struggling."""
+
+    def __init__(self, base_chars=1200):
+        self.base, self.last = base_chars, None
+
+    def __call__(self, contract, step, state):
+        replans = len(state.get("replans", [])) + sum(
+            1 for e in state.get("llm_replans", []) if e.get("applied"))
+        tier, reason = context_tier(contract.get("attempt", 1) - 1, replans)
+        self.last = {"tier": tier, "reason": reason}
+        return int(self.base * TIER_SCALE[tier])

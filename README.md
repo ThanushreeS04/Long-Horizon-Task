@@ -26,7 +26,7 @@ Optional: [Ollama](https://ollama.com) for a real local model (tested with `qwen
 ~~~
 python -m unittest discover -s tests
 ~~~
-151 tests, about 10 seconds, no model and no internet. A few tests start a tiny fake
+227 tests, about 10 seconds, no model and no internet. A few tests start a tiny fake
 server on 127.0.0.1; they skip automatically if the OS blocks loopback sockets.
 
 ## Run on the mock model (offline, fast)
@@ -57,6 +57,18 @@ python bench.py --sizes 6 --trials 3 --llm ollama --model qwen2.5:3b
 
 Real runs are slow on a laptop CPU (a full benchmark can take an hour). Set
 `LH_TIMEOUT` (seconds, default 900) to cap how long one model call may take.
+
+## Memory hook (MEA agent)
+~~~
+python solve.py "Plan a product launch" --only mea --memory-hook open --adaptive-budget
+python memory_hook_bench.py --fail-rate 0.3 --hook-budget 600
+~~~
+- Facts are saved only after a step is committed, and retired if the step becomes pending again.
+- A damaged `.items.json` is set aside and the last good copy is used.
+- `--repo DIR` hides facts that name a `.py` file in `DIR` once that file changes.
+- `--adaptive-budget` shrinks the memory section after failures or replans. The idea follows
+  [AdaLongHorizon](https://github.com/d4rk3stV0id/AdaLongHorizon). Its benefit has not been
+  shown on a real model.
 
 ## Dashboard
 
@@ -145,7 +157,7 @@ run was not done).
   of 2000 characters fails at 80 steps).
 - Failures in the benchmarks are synthetic.
 - The environment is simulated; nothing touches a real repository.
-- Tests: the suite was reduced from 190 to 75 by line coverage. A mutation
+- Tests: an earlier suite was reduced from 190 to 75 tests by line coverage. A mutation
   score of 55% was measured on a 248-mutant sample of an earlier 185-test
   suite; the reduced suite was not re-scored. Older modules (`baseline_agent.py`,
   `executor.py`, `memory_agent.py`, `auditor.py`) used by `main.py` are lightly tested.

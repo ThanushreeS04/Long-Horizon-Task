@@ -24,6 +24,8 @@ from agents.content_checks import ContentAuditor, ContentManager, default_constr
 from agents.durable import DurableMemoryManager, make_durable
 from agents.sandbox_auditor import SandboxAuditor
 from agents.memory_hook import MemoryHook
+from agents.budget import TieredBudget
+from agents.repo_map import RepoGrounding, mentioned_files
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -137,7 +139,13 @@ def mk_mea(llm, path, args):
         kw["auditor"] = SandboxAuditor(args.language or "python")
     if args.memory_hook:
         items = DATA / "memory_items" / (Path(path).stem + ".items.json")   # kept after the run
-        hook = MemoryHook(items, budget_chars=args.hook_budget, mode=args.memory_hook)
+        grounding = RepoGrounding(args.repo) if args.repo else None
+        hook = MemoryHook(items, budget_chars=args.hook_budget, mode=args.memory_hook,
+                          grounding=grounding,
+                          files_of=mentioned_files(grounding) if grounding else None,
+                          budget_fn=TieredBudget(args.hook_budget) if args.adaptive_budget else None)
+        if hook.store.recovered:
+            print("\nMemory warning:", hook.store.recovered)
         kw["memory_hook"] = hook
         HOOKS.append(hook)
     agent = MEAAgent(llm, path, replan=args.mea_replan, llm_replan=args.llm_replan,
@@ -187,10 +195,19 @@ def main():
                          "open = also relevant facts from any earlier step (costs more tokens)")
     ap.add_argument("--hook-budget", type=int, default=1200,
                     help="max characters of memory the hook adds to one prompt (default 1200)")
+    ap.add_argument("--adaptive-budget", action="store_true",
+                    help="with --memory-hook: shrink the memory section after failures or replans")
+    ap.add_argument("--repo", default=None,
+                    help="with --memory-hook: a code folder. Facts that name its .py files are hidden "
+                         "once those files change")
     ap.add_argument("--sandbox", action="store_true",
                     help="MEA only: run code blocks and step tests in an isolated process")
     args = ap.parse_args()
     HOOKS.clear()
+    if (args.adaptive_budget or args.repo) and not args.memory_hook:
+        ap.error("--adaptive-budget and --repo need --memory-hook")
+    if args.repo and not Path(args.repo).is_dir():
+        ap.error(f"--repo is not a folder: {args.repo}")
     if args.memory_hook and args.only not in ("all", "mea"):
         print("Note: --memory-hook only affects the MEA agent; use --only mea or --only all.")
 
@@ -274,6 +291,7 @@ def main():
             results["mea"] = merge(sessions)
             if args.memory_hook and HOOKS:
                 show_memory_hook(HOOKS, args.memory_hook)
+                results["mea"]["memory_log"] = [e for h in HOOKS for e in h.log]
     finally:
         tmp.cleanup()
 

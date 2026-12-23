@@ -3,6 +3,7 @@
 Conditions:  mea              no hook (your current MEA)
              mea+hook-strict  lessons + facts the step depends on
              mea+hook-open    lessons + relevant facts from any earlier step
+             mea+hook-open-adaptive   same, with a smaller budget after a failure
 
 Each trial: build one plan, then run every condition on it, crash half-way and resume
 (like bench.py). Output: a table plus data/memory_hook_<stamp>.json with one row per run.
@@ -21,6 +22,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
+from agents.budget import TieredBudget
 from agents.llm import make_llm
 from agents.llm_agents import make_plan
 from agents.mea import MEAAgent
@@ -29,7 +31,7 @@ from agents.workflow import add_dependencies
 from bench import DATA, DEFAULT_TASK, mean, measured
 from solve import merge, recall
 
-CONDITIONS = ["mea", "mea+hook-strict", "mea+hook-open"]
+CONDITIONS = ["mea", "mea+hook-strict", "mea+hook-open", "mea+hook-open-adaptive"]
 
 
 class FailFirstTry:
@@ -55,7 +57,8 @@ def make_agent(cond, llm, path, budget):
     if cond == "mea":
         return MEAAgent(llm, path, replan=False), None
     mode = cond.split("-")[1]
-    hook = MemoryHook(MemoryHook.default_path(path), budget_chars=budget, mode=mode)
+    hook = MemoryHook(MemoryHook.default_path(path), budget_chars=budget, mode=mode,
+                      budget_fn=TieredBudget(budget) if cond.endswith("adaptive") else None)
     return MEAAgent(llm, path, replan=False, memory_hook=hook), hook
 
 
@@ -78,7 +81,8 @@ def run_condition(cond, base_llm, task, k, budget, workdir, tag, fail_rate, seed
             "llm_calls": r["llm_calls"], "rejected_attempts": r["rejected_attempts"],
             "integrity_flags": r["integrity_flags"], "input_tokens": r["input_tokens"],
             "avg_prompt_tokens": r["avg_prompt_tokens"], "recall_pct": round(100 * found / total, 1),
-            "memory_lines_injected": sum(h.injected for h in hooks)}
+            "memory_lines_injected": sum(h.injected for h in hooks),
+            "memory_items_dropped": sum(e["dropped"] for h in hooks for e in h.log)}
 
 
 def main():
@@ -124,10 +128,11 @@ def main():
     finally:
         tmp.cleanup()
 
-    cols = [("Steps", "steps", 7), ("Condition", "condition", 18), ("Done", "completed", 7),
+    cols = [("Steps", "steps", 7), ("Condition", "condition", 24), ("Done", "completed", 7),
             ("Reject", "rejected_attempts", 8), ("Calls", "llm_calls", 8), ("InTok", "input_tokens", 10),
             ("AvgPrompt", "avg_prompt_tokens", 11), ("Recall%", "recall_pct", 9),
-            ("Flags", "integrity_flags", 7), ("MemLines", "memory_lines_injected", 10)]
+            ("Flags", "integrity_flags", 7), ("MemLines", "memory_lines_injected", 10),
+            ("Dropped", "memory_items_dropped", 9)]
     print("\n" + "".join(f"{c:>{w}}" for c, _, w in cols))
     print("-" * sum(w for _, _, w in cols))
     for row in summary:
