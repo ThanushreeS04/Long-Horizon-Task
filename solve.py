@@ -163,7 +163,7 @@ def main():
     ap.add_argument("--interrupt-at", type=int, default=None,
                     help="simulate a crash after this many steps (0 = never). Default: halfway "
                          "when comparing both agents, never when running one.")
-    ap.add_argument("--llm", choices=["mock", "anthropic", "ollama"], default="mock")
+    ap.add_argument("--llm", choices=["mock", "anthropic", "ollama", "gemini"], default="mock")
     ap.add_argument("--model", default=None)
     ap.add_argument("--ctx-budget", type=int, default=2000,
                     help="max characters of memory context in each prompt")
@@ -313,7 +313,7 @@ def main():
             ("LLM audit disagreements", lambda r: r["llm_audit_disagreements"]),
             ("Integrity flags", lambda r: r["integrity_flags"]),
             ("Steps redone after crash", lambda r: r["repeated_steps"]),
-            ("Input tokens (estimated)" if llm.name != "anthropic" else "Input tokens",
+            ("Input tokens (estimated)" if llm.name not in ("anthropic", "gemini") else "Input tokens",
              lambda r: r["input_tokens"]),
             ("Output tokens", lambda r: r["output_tokens"]),
             ("Peak prompt tokens", lambda r: r["peak_prompt_tokens"]),

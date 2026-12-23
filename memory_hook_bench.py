@@ -91,7 +91,7 @@ def main():
     ap.add_argument("--trials", type=int, default=3)
     ap.add_argument("--conditions", nargs="+", choices=CONDITIONS, default=CONDITIONS)
     ap.add_argument("--interrupt-frac", type=float, default=0.5)
-    ap.add_argument("--llm", choices=["mock", "anthropic", "ollama"], default="mock")
+    ap.add_argument("--llm", choices=["mock", "anthropic", "ollama", "gemini"], default="mock")
     ap.add_argument("--model", default=None)
     ap.add_argument("--hook-budget", type=int, default=1200, help="max characters of memory per prompt")
     ap.add_argument("--fail-rate", type=float, default=0.0,

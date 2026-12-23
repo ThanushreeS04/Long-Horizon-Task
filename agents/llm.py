@@ -125,6 +125,46 @@ class AnthropicLLM:
         return {"text": text, "input_tokens": usage.get("input_tokens", 0),
                 "output_tokens": usage.get("output_tokens", 0)}
 
+class GeminiLLM:
+    """Google's Gemini API (generateContent). Needs GEMINI_API_KEY. Token counts come from the API."""
+    name = "gemini"
+    URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+    WAITS = (5, 15, 30, 60)            # seconds; free-tier limits are per minute
+
+    def __init__(self, model=None, api_key=None):
+        self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
+        if not self.api_key:
+            raise RuntimeError("Set the GEMINI_API_KEY environment variable first.")
+        self.model = model or os.environ.get("LH_MODEL", "gemini-3.5-flash-lite")
+
+    def complete(self, prompt, kind="step", max_tokens=500, meta=None):
+        body = json.dumps({"contents": [{"parts": [{"text": prompt}]}],
+                           # thinking tokens count against the output limit, so leave room
+                           "generationConfig": {"maxOutputTokens": max_tokens + 1024}}).encode()
+        # the key goes in a header, not the URL, so it never shows up in error messages
+        headers = {"content-type": "application/json", "x-goog-api-key": self.api_key}
+        for wait in self.WAITS + (None,):
+            try:
+                req = urllib.request.Request(self.URL.format(self.model), data=body, headers=headers)
+                with urllib.request.urlopen(req, timeout=120) as resp:
+                    data = json.loads(resp.read())
+                break
+            except urllib.error.HTTPError as exc:
+                with exc:
+                    detail = exc.read().decode(errors="replace")
+                if exc.code in (429, 500, 503) and wait is not None:
+                    print(f"(Gemini {exc.code}, waiting {wait}s)", end=" ", flush=True)
+                    time.sleep(wait)
+                    continue
+                raise RuntimeError(f"Gemini API error {exc.code}: {detail}") from exc
+        parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+        usage = data.get("usageMetadata", {})
+        print(".", end="", flush=True)
+        return {"text": text, "input_tokens": usage.get("promptTokenCount", 0),
+                "output_tokens": usage.get("candidatesTokenCount", 0) + usage.get("thoughtsTokenCount", 0)}
+
+
 class OllamaLLM:
     """Local model served by Ollama. No API key needed."""
     name = "ollama"
@@ -166,4 +206,6 @@ def make_llm(name, model=None):
         return OllamaLLM(model=model)
     if name == "anthropic":
         return AnthropicLLM(model=model)
+    if name == "gemini":
+        return GeminiLLM(model=model)
     raise ValueError(f"Unknown LLM backend: {name}")
