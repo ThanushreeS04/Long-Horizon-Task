@@ -182,3 +182,12 @@ New memory options for solve.py (with --memory-hook):
 
 The memory budget counts the text that reaches the prompt. Results measured before this
 change are not comparable with later ones.
+
+## Editing a real repository
+
+    python solve_repo.py --demo --llm gemini
+    python solve_repo.py --repo <folder> --goal "Make the failing tests pass" --llm gemini
+
+The agent works in a clone, commits a change only if the tests pass, and saves changes.patch for
+you to review. Tests run model-written code on your computer, so use it only on code you can
+afford to run unreviewed. It is not a sandbox.
