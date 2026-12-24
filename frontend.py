@@ -11,6 +11,7 @@ import json
 import os
 import re
 import subprocess
+from agents.memory.memory_view import render
 import sys
 import threading
 
@@ -41,7 +42,7 @@ footer{margin-top:24px;color:#9a9bb0;font-size:10px;text-align:center}
 @media(max-width:850px){.settings{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.wrap{padding:22px 14px 35px}.header{margin-bottom:22px}h1{font-size:25px}.section{padding:17px}.settings{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.results-head{align-items:start;flex-direction:column}.bar-group{grid-template-columns:1fr}}
 </style></head>
 <body><main class="wrap">
-<header class="header"><div class="brand"><span>HORIZON</span> &nbsp;|&nbsp; AGENT INSIGHTS</div><div class="local">● Local project</div></header>
+<header class="header"><div class="brand"><span>HORIZON</span> &nbsp;|&nbsp; AGENT INSIGHTS &nbsp;<a href="/memory">Memory view</a></div><div class="local">● Local project</div></header>
 <div><h1>Agent Insight Dashboard</h1><p class="sub">Run one task and compare how Baseline, Memory and MEA perform.</p></div>
 <section class="section">
  <h2 class="section-head">Run an experiment<small>Enter your task and choose the execution settings.</small></h2>
@@ -86,6 +87,8 @@ class Handler(BaseHTTPRequestHandler):
         if urlparse(self.path).path in ("/", "/index.html"):
             return self.send_data(200, PAGE, "text/html; charset=utf-8")
         path = urlparse(self.path).path
+        if path == "/memory":
+            return self.send_data(200, render(DATA), "text/html; charset=utf-8")
         if path == "/charts-list":
             return self.send_data(200, sorted(p.name for p in CHARTS.glob("*.svg")) if CHARTS.is_dir() else [])
         m = re.fullmatch(r"/charts/([A-Za-z0-9_.-]+\.svg)", path)
@@ -135,6 +138,8 @@ class Handler(BaseHTTPRequestHandler):
                 before = set(DATA.glob("*_comparison.json"))
                 cmd = [sys.executable, str(SOLVE), task, "--steps", str(steps), "--only", AGENTS[agents], "--llm", backend]
                 if backend == "ollama": cmd += ["--model", model]
+                if "--memory" in sys.argv:          # python frontend.py --memory
+                    cmd += ["--memory-hook", "open", "--track-decisions"]
                 env = dict(os.environ)
                 env.setdefault("LH_TIMEOUT", "300")        # one stuck model call cannot block the run for 15 minutes
                 CURRENT["stopped"] = False
