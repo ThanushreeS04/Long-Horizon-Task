@@ -1,0 +1,145 @@
+{
+  "backend": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "settings": {
+    "sizes": [
+      10
+    ],
+    "trials": 3,
+    "conditions": [
+      "mea+hook-open-adaptive",
+      "mea+hook-open-recall"
+    ],
+    "interrupt_frac": 0.5,
+    "llm": "gemini",
+    "model": null,
+    "hook_budget": 600,
+    "fail_rate": 0.3,
+    "task": "Research three database options, compare their costs, and write a recommendation",
+    "seed": 0
+  },
+  "summary": [
+    {
+      "steps": 10,
+      "condition": "mea+hook-open-adaptive",
+      "trials": 3,
+      "completed": "3/3",
+      "verified_steps": 10.0,
+      "llm_calls": 12.67,
+      "rejected_attempts": 2.67,
+      "integrity_flags": 0.0,
+      "input_tokens": 2848.0,
+      "avg_prompt_tokens": 226.27,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 28.67,
+      "memory_items_dropped": 38.67
+    },
+    {
+      "steps": 10,
+      "condition": "mea+hook-open-recall",
+      "trials": 3,
+      "completed": "3/3",
+      "verified_steps": 10.0,
+      "llm_calls": 13.67,
+      "rejected_attempts": 3.67,
+      "integrity_flags": 1.0,
+      "input_tokens": 3195.67,
+      "avg_prompt_tokens": 234.63,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 34.0,
+      "memory_items_dropped": 47.0
+    }
+  ],
+  "runs": [
+    {
+      "steps": 10,
+      "trial": 1,
+      "condition": "mea+hook-open-adaptive",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 14,
+      "rejected_attempts": 4,
+      "integrity_flags": 0,
+      "input_tokens": 2981,
+      "avg_prompt_tokens": 212.9,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 33,
+      "memory_items_dropped": 53
+    },
+    {
+      "steps": 10,
+      "trial": 1,
+      "condition": "mea+hook-open-recall",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 14,
+      "rejected_attempts": 4,
+      "integrity_flags": 0,
+      "input_tokens": 3061,
+      "avg_prompt_tokens": 218.6,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 36,
+      "memory_items_dropped": 49
+    },
+    {
+      "steps": 10,
+      "trial": 2,
+      "condition": "mea+hook-open-adaptive",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 13,
+      "rejected_attempts": 3,
+      "integrity_flags": 0,
+      "input_tokens": 2847,
+      "avg_prompt_tokens": 219.0,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 30,
+      "memory_items_dropped": 41
+    },
+    {
+      "steps": 10,
+      "trial": 2,
+      "condition": "mea+hook-open-recall",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 16,
+      "rejected_attempts": 6,
+      "integrity_flags": 3,
+      "input_tokens": 3801,
+      "avg_prompt_tokens": 237.6,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 42,
+      "memory_items_dropped": 71
+    },
+    {
+      "steps": 10,
+      "trial": 3,
+      "condition": "mea+hook-open-adaptive",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 11,
+      "rejected_attempts": 1,
+      "integrity_flags": 0,
+      "input_tokens": 2716,
+      "avg_prompt_tokens": 246.9,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 23,
+      "memory_items_dropped": 22
+    },
+    {
+      "steps": 10,
+      "trial": 3,
+      "condition": "mea+hook-open-recall",
+      "completed": 1,
+      "verified_steps": 10,
+      "llm_calls": 11,
+      "rejected_attempts": 1,
+      "integrity_flags": 0,
+      "input_tokens": 2725,
+      "avg_prompt_tokens": 247.7,
+      "recall_pct": 100.0,
+      "memory_lines_injected": 24,
+      "memory_items_dropped": 21
+    }
+  ]
+}
