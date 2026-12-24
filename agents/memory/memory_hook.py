@@ -5,6 +5,7 @@ mode="strict": only lessons and constraints are added. Facts from steps the cont
                depend on stay out, because the Auditor flags codes of unrelated steps.
 mode="open":   relevant facts from any earlier step are retrieved too (real repo / natural tasks).
 """
+import re
 from pathlib import Path
 
 from agents.memory.lessons import record_failure_lesson
@@ -12,10 +13,12 @@ from agents.memory.memory_items import STALE, ItemStore, Retriever
 from agents.memory.memory_trust import sanitize_untrusted
 
 
+DECISION = re.compile(r"(?m)^[ \t]*DECISION[ \t]+([\w.-]+)[ \t]*=[ \t]*(.+?)[ \t\r]*$")
+
 class MemoryHook:
     def __init__(self, path=None, budget_chars=1200, mode="strict", max_fact_chars=300,
                  grounding=None, files_of=None, retriever=None, budget_fn=None,
-                 recall_on_retry=False):
+                 recall_on_retry=False, track_decisions=False):
         """grounding: optional RepoGrounding. files_of(step, result) -> list of repo-relative
         paths the result depends on. With both, items are bound to file hashes and become
         stale (and are no longer shown) when those files change."""
@@ -28,6 +31,7 @@ class MemoryHook:
         self.retriever = retriever or Retriever(item_chars=max_fact_chars)
         self.budget_fn = budget_fn
         self.recall_on_retry = recall_on_retry     # bring back dropped items when a step is retried
+        self.track_decisions = track_decisions     # a new value replaces the old one of that name
         self.budget, self.mode, self.max_fact = budget_chars, mode, max_fact_chars
         self.last_context = []
         self.injected = 0                  # memory lines added to prompts so far (for benchmarks)
@@ -42,11 +46,22 @@ class MemoryHook:
         return [i for i in self.store.active() if i.evidence.get("task") == task_id]
 
     def sync(self, state):
-        """A fact is only valid while its step is verified. Retire facts of steps that are
-        pending again (rollback, stale evidence, or a crash before the step was committed)."""
+        """Retire facts and decisions of steps that are pending again (rollback or demotion).
+        A decision that a retired one had replaced becomes active again. Lessons are kept."""
         pending = set(state.get("pending_step_ids", []))
-        return self.store.retire([i.id for i in self._mine(state["task_id"])
-                                  if i.kind == "fact" and i.step_id in pending], status=STALE)
+        gone = [i for i in self._mine(state["task_id"])
+                if i.kind in ("fact", "decision") and i.step_id in pending]
+        count = self.store.retire([i.id for i in gone], status="stale")
+        restored = 0
+        for item in sorted(gone, key=lambda i: -i.seq):
+            old = self.store.items.get(item.supersedes) if item.kind == "decision" else None
+            while old is not None and old.step_id in pending:
+                old = self.store.items.get(old.supersedes)
+            if old is not None and old.status == "superseded":
+                old.status, restored = "active", restored + 1
+        if restored:
+            self.store.save()
+        return count
 
     def before_step(self, contract, step, state):
         """Fills contract['memory_context'] (list of strings). Leaves evidence untouched."""
@@ -61,7 +76,7 @@ class MemoryHook:
         have = {str(v) for v in contract.get("evidence", {}).values()}
         view = ItemStore()
         for i in self._mine(task_id):
-            if i.kind == "fact" and (i.text in have or
+            if i.kind in ("fact", "decision") and (i.text in have or
                                      (self.mode == "strict" and i.step_id not in allowed)):
                 continue                            # already shown, or not allowed in strict mode
             if i.kind == "lesson" and self.mode == "strict" and i.step_id != step["id"]:
@@ -90,6 +105,8 @@ class MemoryHook:
             ids = ", ".join([i for i in ctx.get("recall_ids", []) if i not in recalled][:8])
             lines.append(f"({ctx['older_facts_dropped'] - len(recalled)} older memory items not shown"
                          + (f"; recall ids: {ids}" if ids else "") + ")")
+        if self.track_decisions:
+            lines.append("To record or change a decision, write a line: DECISION <name> = <value>")
         self.last_context = lines
         entry = {"step": step["id"], "budget_chars": budget,
                  "shown": [i.id for i in view.items.values() if i.uses > uses[i.id]],
@@ -106,7 +123,13 @@ class MemoryHook:
         task_id = state["task_id"]
         ev = {"task": task_id}
         if audit["verified"]:
-            text = (result.get("message") or result.get("output") or "")[:self.max_fact]
+            text = result.get("message") or result.get("output") or ""
+            if self.track_decisions:
+                found = dict(DECISION.findall(result.get("output") or text))
+                text = DECISION.sub("", text).strip()     # keep old values out of plain facts
+                for name, value in found.items():
+                    self._decide(name.lower(), value.strip(), step, result, ev)
+            text = text[:self.max_fact]
             if text:
                 earlier = [i for i in self._mine(task_id)
                            if i.kind == "fact" and i.step_id == step["id"]]
@@ -127,6 +150,14 @@ class MemoryHook:
         item.evidence = {**ev, "trust": "tool_output"}
         item.text, _ = sanitize_untrusted(item.text, max_chars=self.max_fact * 2)   # text came from test output
         self.store.save()
+
+    def _decide(self, name, value, step, result, ev):
+        """Save a named decision. It replaces the active decision with the same name."""
+        old = [i for i in self._mine(ev["task"])
+               if i.kind == "decision" and i.evidence.get("key") == name]
+        self.store.add("decision", f"DECISION {name} = {value}"[:self.max_fact], step_id=step["id"],
+                       evidence={**ev, "key": name}, importance=0.8,
+                       files=self._hashes(step, result), supersedes=old[-1].id if old else "")
 
     def recall(self, item_id, trace_store=None):
         """Fetch one item that did not fit the prompt (ids come from the 'not shown' line).

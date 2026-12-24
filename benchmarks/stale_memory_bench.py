@@ -3,7 +3,7 @@
 Scenarios (some settings are saved as facts, then a few of them change):
   file_edit  the source file is edited            (handled by stale-fact detection)
   rollback   the step that saved it is rolled back (handled by retiring pending steps' facts)
-  reversal   a later step records a new value; no file, no rollback (nothing retires the old one)
+  reversal   a later step records a new value; no file, no rollback (replaced only when decisions are tracked)
 Each runs with the protection off and on. Only memory is shown to the model, so the right
 answer is the new value (reversal) or UNKNOWN (file_edit, rollback).
 
@@ -48,7 +48,8 @@ def run_case(scenario, protected, seed, workdir, llm=None, changes=3, budget=150
     check_files = scenario == "file_edit" and protected
     hook = cls(repo / "memory.items.json", budget_chars=budget, mode="open",
                grounding=RepoGrounding(repo) if check_files else None,
-               files_of=(lambda step, result: [step["file"]]) if check_files else None)
+               files_of=(lambda step, result: [step["file"]]) if check_files else None,
+               track_decisions=scenario == "reversal" and protected)
     state = {"task_id": "stale", "pending_step_ids": []}
 
     def save(step_id, name, text):
@@ -56,7 +57,8 @@ def run_case(scenario, protected, seed, workdir, llm=None, changes=3, budget=150
                            {"output": text}, {"verified": True}, state)
 
     for n, name in enumerate(NAMES, 1):
-        save(f"step-{n}", name, f"The {name} setting is {old[name]}.")
+        save(f"step-{n}", name, f"DECISION {name} = {old[name]}" if scenario == "reversal"
+             else f"The {name} setting is {old[name]}.")
 
     for k, name in enumerate(changed, 1):
         if scenario == "file_edit":
@@ -64,8 +66,7 @@ def run_case(scenario, protected, seed, workdir, llm=None, changes=3, budget=150
         elif scenario == "rollback":
             state["pending_step_ids"].append(f"step-{NAMES.index(name) + 1}")
         else:
-            save(f"step-{len(NAMES) + k}", name,
-                 f"Decision changed: the {name} setting is now {new[name]}.")
+            save(f"step-{len(NAMES) + k}", name, f"DECISION {name} = {new[name]}")
 
     rows = []
     for name in changed:

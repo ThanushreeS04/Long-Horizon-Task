@@ -144,7 +144,8 @@ def mk_mea(llm, path, args):
                           grounding=grounding,
                           files_of=mentioned_files(grounding) if grounding else None,
                           budget_fn=TieredBudget(args.hook_budget, args.token_limit) if args.adaptive_budget else None,
-                          recall_on_retry=args.recall_on_retry)
+                          recall_on_retry=args.recall_on_retry,
+                          track_decisions=args.track_decisions)
         if hook.store.recovered:
             print("\nMemory warning:", hook.store.recovered)
         kw["memory_hook"] = hook
@@ -196,6 +197,8 @@ def main():
                          "open = also relevant facts from any earlier step (costs more tokens)")
     ap.add_argument("--hook-budget", type=int, default=1200,
                     help="max characters of memory the hook adds to one prompt (default 1200)")
+    ap.add_argument("--track-decisions", action="store_true",
+                    help="with --memory-hook: a new 'DECISION name = value' line replaces the old one")
     ap.add_argument("--recall-on-retry", action="store_true",
                     help="with --memory-hook: bring back dropped memory items when a step is retried")
     ap.add_argument("--token-limit", type=int, default=0,
