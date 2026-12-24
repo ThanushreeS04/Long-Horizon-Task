@@ -27,33 +27,39 @@ AGENTS = {"all": "all", "baseline+memory": "both", "memory": "memory", "mea": "m
 PAGE = r"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Long-Horizon Agent | Memory Lab</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#eef0f8;--card:#fff;--ink:#1c1740;--mut:#66628a;--line:#dcdcef;--acc:#5b3fe0;--Baseline:#ee6c5a;--Memory:#0f9f94;--MEA:#7b5cf0;--warn:#e9a23b}
-@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#120f26;--card:#1c1838;--ink:#eeecff;--mut:#a5a0cc;--line:#332d5c;--acc:#8b73ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif}
-main{max-width:1080px;margin:auto;padding:28px 18px 50px}nav{display:flex;justify-content:space-between;font-weight:700}a{color:var(--acc)}
-h1{font:800 clamp(34px,6vw,58px)/1.05 'Bricolage Grotesque',sans-serif;margin:42px 0 10px;max-width:15ch}
-h2{font:600 22px 'Bricolage Grotesque',sans-serif;margin:0 0 14px}.sub{color:var(--mut);max-width:60ch;margin:0}
-section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;min-width:0}
-label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
-textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-textarea{min-height:90px;resize:vertical}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
-button{font:700 14px 'Instrument Sans',sans-serif;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:var(--acc);color:#fff}button:disabled{opacity:.6;cursor:wait}
-.chip{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:6px 12px;margin:8px 6px 0 0;border-radius:30px}
+:root{color-scheme:light;--bg:#f6f7fb;--card:#fff;--ink:#172033;--mut:#69728a;--line:#e9ecf3;--acc:#6658df;--soft:#f0efff;--Baseline:#c9503d;--Memory:#16845b;--MEA:#6658df;--warn:#b7791f}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111522;--card:#191e2e;--ink:#eef0f8;--mut:#a2aac0;--line:#2b3247;--acc:#8d80ff;--soft:#26264a;--Baseline:#ee7b69;--Memory:#3cc08e;--MEA:#8d80ff}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'DM Sans',system-ui,sans-serif}a{color:var(--acc)}
+aside{position:fixed;inset:0 auto 0 0;width:232px;background:var(--card);border-right:1px solid var(--line);padding:26px 16px}
+.brand{display:block;font:800 18px Manrope,sans-serif;padding:0 12px 28px}
+aside a{display:block;padding:11px 12px;border-radius:10px;color:var(--mut);text-decoration:none;font-weight:600}aside a:hover{background:var(--soft);color:var(--acc)}
+main{margin-left:232px;max-width:1140px;padding:8px 36px 40px}
+h1{font:800 clamp(26px,3.4vw,36px)/1.15 Manrope,sans-serif;letter-spacing:-1px;margin:28px 0 8px}
+h2{font:700 17px Manrope,sans-serif;margin:0 0 12px}.sub{color:var(--mut);max-width:65ch;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px;min-width:0;box-shadow:0 8px 28px #1a233e0b}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+textarea{min-height:100px;resize:vertical}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:16px 0}
+button{font:700 13px 'DM Sans',sans-serif;border:0;border-radius:9px;padding:11px 18px;cursor:pointer;background:var(--acc);color:#fff}button:disabled{opacity:.5;cursor:wait}
+.chip{background:var(--soft);color:var(--acc);padding:7px 12px;margin:8px 6px 0 0}
 #stopBtn{display:none;background:#b93849;margin-left:8px}.status{display:none;margin-top:12px}.status.error{color:var(--Baseline);white-space:pre-wrap}
 #results{display:none}
 .lane{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;margin:14px 0}.lane b{color:var(--c)}
 .cells{display:flex;gap:3px;flex-wrap:wrap}.cells i{width:18px;height:26px;border-radius:5px;background:var(--line)}
 .cells i.ok{background:var(--c)}.cells i.re{background:repeating-linear-gradient(45deg,var(--warn) 0 3px,transparent 3px 6px);border:1px solid var(--warn)}
-.track{background:var(--bg);border-radius:8px}.fill{background:var(--c);height:22px;border-radius:8px;min-width:4px;transition:width .7s}
-.scroll{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:520px;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px}summary{cursor:pointer;font-weight:700;margin-top:14px}
-img{display:block;max-width:100%;margin:10px 0;border-radius:12px;background:#fff}footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px}
-@media(prefers-reduced-motion:reduce){.fill{transition:none}}
-</style></head><body><main>
-<nav><span>Long-Horizon Agent</span><span><a href="/lab">Memory lab</a> · <a href="/memory">Memory view</a></span></nav>
+.track{background:var(--bg);border-radius:6px}.fill{background:var(--c);height:14px;border-radius:6px;min-width:4px;transition:width .7s}
+.scroll{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:520px;font-size:13px}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}th{color:var(--mut)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px;background:var(--bg);border-radius:9px;padding:12px}summary{cursor:pointer;font-weight:700;margin-top:14px}
+img{display:block;max-width:100%;margin:10px 0;border-radius:10px;background:#fff}footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px}
+@media(max-width:800px){aside{position:static;width:auto;border-right:0;border-bottom:1px solid var(--line);padding:12px;display:flex;flex-wrap:wrap}.brand{width:100%;padding:0 12px 6px}main{margin:0;padding:0 14px 30px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.fill{transition:none}}
+</style></head><body>
+<aside aria-label="Sections"><span class="brand">MemoryOS</span><a href="#taskForm">New run</a><a href="#savedCharts">Saved charts</a><a href="/lab">Memory lab</a><a href="/memory">Memory view</a></aside>
+<main>
+
 <h1>What does your agent remember after a crash?</h1>
 <p class="sub">Run one task with three agents and compare what each one redoes, and how large its prompts get.</p>
 <section><form id="taskForm"><label for="task">Task description</label><textarea id="task" required placeholder="e.g. Plan a student attendance management system"></textarea>
