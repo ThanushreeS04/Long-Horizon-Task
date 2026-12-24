@@ -3,9 +3,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.executor import BenchmarkEnvironment
-from agents.memory_agent import MemoryEnabledAgent
-from agents.planner import sample_task
+from agents.roles.executor import BenchmarkEnvironment
+from agents.memory.memory_agent import MemoryEnabledAgent
+from agents.roles.planner import sample_task
 
 
 class FailingOnceEnvironment(BenchmarkEnvironment):
@@ -95,7 +95,7 @@ class FailureRecoveryTests(unittest.TestCase):
                 "evidence": {"observed": False},
             }
 
-            from agents.auditor import Auditor
+            from agents.roles.auditor import Auditor
 
             audit = Auditor().verify(
                 step,

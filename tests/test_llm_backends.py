@@ -12,7 +12,7 @@ from unittest import mock
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from net_guard import needs_loopback
 
-from agents.llm import AnthropicLLM, MockLLM, OllamaLLM, estimate_tokens, make_llm
+from agents.llm.backends import AnthropicLLM, MockLLM, OllamaLLM, estimate_tokens, make_llm
 
 
 class FakeOllama(BaseHTTPRequestHandler):

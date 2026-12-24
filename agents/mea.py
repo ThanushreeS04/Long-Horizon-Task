@@ -4,14 +4,14 @@ import json
 import time
 from contextlib import nullcontext
 
-from .adapter import AgentAdapter, ModelRouter
-from .llm_agents import _Stats, _execute, _report, step_number, step_rules
-from .llm_replanner import LLMAuditCheck, LLMReplanner
-from .manager import ASK, BLOCKED, DONE, Manager
-from .memory_manager import MemoryManager
-from .replanner import Replanner
-from .taskstate import build_records
-from .workflow import WorkflowAuditor
+from agents.llm.adapter import AgentAdapter, ModelRouter
+from agents.llm_agents import _Stats, _execute, _report, step_number, step_rules
+from agents.roles.llm_replanner import LLMAuditCheck, LLMReplanner
+from agents.roles.manager import ASK, BLOCKED, DONE, Manager
+from agents.memory.memory_manager import MemoryManager
+from agents.roles.replanner import Replanner
+from agents.memory.taskstate import build_records
+from agents.workflow import WorkflowAuditor
 # noqa: F401 (MAX_REPLANS used later)
 
 
@@ -181,6 +181,10 @@ class MEAAgent:
                 break
             step = next(s for s in state["plan"] if s["id"] == contract["step_id"])
             if self.memory_hook:
+                budget_fn = getattr(self.memory_hook, "budget_fn", None)
+                if hasattr(budget_fn, "tokens_used"):      # lets the budget see token pressure
+                    budget_fn.tokens_used = lambda: sum(
+                        r["input_tokens"] + r["output_tokens"] for r in self.adapter.ledger.rows.values())
                 self.memory_hook.before_step(contract, step, state)
             result = self.executor.run(state["goal"], contract, step, stats)
             with self._timed("auditor", self.auditor):

@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 import solve
-from agents.memory_items import ItemStore
+from agents.memory.memory_items import ItemStore
 
 
 def run_solve(*extra):

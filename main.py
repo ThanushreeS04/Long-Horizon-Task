@@ -4,14 +4,14 @@ import sys
 from pathlib import Path
 
 from agents.baseline_agent import BaselineAgent
-from agents.memory_agent import MemoryEnabledAgent
-from agents.executor import (
+from agents.memory.memory_agent import MemoryEnabledAgent
+from agents.roles.executor import (
     BenchmarkEnvironment,
     DemoEnvironment,
     FailOnceEnvironment,
 )
-from agents.planner import sample_task
-from agents.auditor import Auditor
+from agents.roles.planner import sample_task
+from agents.roles.auditor import Auditor
 
 
 ROOT = Path(__file__).resolve().parent

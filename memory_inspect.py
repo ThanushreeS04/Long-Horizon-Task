@@ -14,7 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from agents.memory_items import ACTIVE, ItemStore
+from agents.memory.memory_items import ACTIVE, ItemStore
 
 ROOT = Path(__file__).resolve().parent
 KIND_ORDER = ["lesson", "constraint", "decision", "fact", "artifact_ref"]

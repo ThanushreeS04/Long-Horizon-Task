@@ -3,9 +3,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
-from agents.sandbox_auditor import SandboxAuditor, extract_code, run_python_sandboxed
+from agents.roles.sandbox_auditor import SandboxAuditor, extract_code, run_python_sandboxed
 from agents.workflow import add_dependencies
 
 GOAL = "Compare options, then write a recommendation"

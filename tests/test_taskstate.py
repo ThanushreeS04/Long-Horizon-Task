@@ -2,12 +2,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
-from agents.manager import Manager
+from agents.roles.manager import Manager
 from agents.mea import Auditor, MEAAgent
-from agents.memory_manager import MemoryManager
-from agents.taskstate import COMPLETED, PENDING, UNTRUSTED, BLOCKED, build_records
+from agents.memory.memory_manager import MemoryManager
+from agents.memory.taskstate import COMPLETED, PENDING, UNTRUSTED, BLOCKED, build_records
 from agents.workflow import add_dependencies
 from tests.test_replanner import FailsFor
 

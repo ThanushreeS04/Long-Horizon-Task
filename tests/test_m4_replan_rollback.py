@@ -8,15 +8,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from agents.adapter import AgentAdapter, ModelRouter
-from agents.cot_executor import CoTExecutor
-from agents.durable import make_durable
-from agents.hl_planner import HighLevelPlanner
-from agents.llm_auditor import LLMAuditor
-from agents.llm_manager import LLMManager
+from agents.llm.adapter import AgentAdapter, ModelRouter
+from agents.roles.cot_executor import CoTExecutor
+from agents.memory.durable import make_durable
+from agents.roles.hl_planner import HighLevelPlanner
+from agents.roles.llm_auditor import LLMAuditor
+from agents.roles.llm_manager import LLMManager
 from agents.mea import MEAAgent
-from agents.observation_gc import ObservationGC
-from agents.state_replanner import StateReplanner
+from agents.memory.observation_gc import ObservationGC
+from agents.roles.state_replanner import StateReplanner
 from test_agentic import Scripted
 
 GOAL = "Plan a launch, budget it, and announce it"

@@ -32,11 +32,11 @@ server on 127.0.0.1; they skip automatically if the OS blocks loopback sockets.
 ## Run on the mock model (offline, fast)
 ~~~
 python solve.py "Plan a product launch" --steps 8 --only all
-python bench.py --sizes 10 40 80 --trials 3 --ctx-budget 4000
-python mea_bench.py
-python memory_size_bench.py
-python make_charts.py
-python report_tables.py data\results\benchmark_<stamp>.json
+python -m benchmarks.bench --sizes 10 40 80 --trials 3 --ctx-budget 4000
+python -m benchmarks.mea_bench
+python -m benchmarks.memory_size_bench
+python -m benchmarks.make_charts
+python -m benchmarks.report_tables data\results\benchmark_<stamp>.json
 ~~~
 
 
@@ -52,7 +52,7 @@ Then:
 
 ~~~
 python solve.py "Plan a simple calculator program" --steps 6 --only all --llm ollama --model qwen2.5:3b
-python bench.py --sizes 6 --trials 3 --llm ollama --model qwen2.5:3b
+python -m benchmarks.bench --sizes 6 --trials 3 --llm ollama --model qwen2.5:3b
 ~~~
 
 Real runs are slow on a laptop CPU (a full benchmark can take an hour). Set
@@ -61,7 +61,7 @@ Real runs are slow on a laptop CPU (a full benchmark can take an hour). Set
 ## Memory hook (MEA agent)
 ~~~
 python solve.py "Plan a product launch" --only mea --memory-hook open --adaptive-budget
-python memory_hook_bench.py --fail-rate 0.3 --hook-budget 600
+python -m benchmarks.memory_hook_bench --fail-rate 0.3 --hook-budget 600
 ~~~
 - Facts are saved only after a step is committed, and retired if the step becomes pending again.
 - A damaged `.items.json` is set aside and the last good copy is used.
@@ -163,3 +163,18 @@ run was not done).
   `executor.py`, `memory_agent.py`, `auditor.py`) used by `main.py` are lightly tested.
 - LangGraph integration (listed as future work earlier) was not done; a custom
   loop is used instead.
+## Project layout
+
+Arranged like github.com/d4rk3stV0id/AdaLongHorizon (packages by responsibility).
+
+    agents/            MEA loop (mea.py), baseline, workflow
+      memory/          memory manager, items, hook, budgets, durability, trust
+      llm/             model backends (mock, Ollama, Gemini) and the adapter
+      roles/           manager, executor, auditor, planner, replanner
+      tools/           workspace, harness, content checks, timeouts
+    benchmarks/        experiments and report scripts: python -m benchmarks.<name>
+    tests/             unit tests: python -m unittest discover -s tests
+    data/ outputs/ docs/
+
+New memory options for solve.py (with --memory-hook):
+--adaptive-budget, --token-limit N, --recall-on-retry

@@ -3,13 +3,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.budget import TieredBudget, context_tier
-from agents.durable import make_durable
-from agents.llm import MockLLM
+from agents.memory.budget import TieredBudget, context_tier
+from agents.memory.durable import make_durable
+from agents.llm.backends import MockLLM
 from agents.mea import MEAAgent
-from agents.memory_hook import MemoryHook
-from agents.memory_items import ItemStore
-from agents.repo_map import RepoGrounding, mentioned_files
+from agents.memory.memory_hook import MemoryHook
+from agents.memory.memory_items import ItemStore
+from agents.memory.repo_map import RepoGrounding, mentioned_files
 from tests.test_memory_hook import make_task
 
 

@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 
-from stale_memory_bench import classify, run_case
+from benchmarks.stale_memory_bench import classify, run_case
 
 
 class StaleMemoryBenchTests(unittest.TestCase):

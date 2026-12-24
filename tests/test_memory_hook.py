@@ -2,13 +2,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
-from agents.manager import Manager
+from agents.roles.manager import Manager
 from agents.mea import Executor, MEAAgent
-from agents.memory_hook import MemoryHook
-from agents.memory_items import ItemStore, SUPERSEDED, STALE
-from agents.repo_map import RepoGrounding
+from agents.memory.memory_hook import MemoryHook
+from agents.memory.memory_items import ItemStore, SUPERSEDED, STALE
+from agents.memory.repo_map import RepoGrounding
 from agents.workflow import add_dependencies
 
 GOAL = "Compare options, then write a recommendation"

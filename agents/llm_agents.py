@@ -5,7 +5,7 @@ import re
 import time
 from datetime import datetime, timezone
 
-from .memory_manager import MemoryManager
+from agents.memory.memory_manager import MemoryManager
 
 MAX_ATTEMPTS = 3
 
@@ -155,8 +155,8 @@ def split_fact(text, step):
 
 def _execute(llm, prompt, step, stats):
     kind = "final" if step.get("final") else "step"
-    from .timeouts import LLMTimeout
-    from .llm import estimate_tokens
+    from agents.tools.timeouts import LLMTimeout
+    from agents.llm.backends import estimate_tokens
     try:
         r = llm.complete(prompt, kind=kind, max_tokens=700 if step.get("final") else 400,
                          meta={"index": step_number(step), "code": step["code"], "desc": step["description"]})
@@ -200,7 +200,7 @@ class LLMBaselineAgent:
             history = "\n\n".join(kept) if kept else "(nothing yet)"
             rules = step_rules(step)
             if self.criteria:
-                from .manager import acceptance_for      # lazy import: manager imports this module
+                from agents.roles.manager import acceptance_for      # lazy import: manager imports this module
                 rules = "Acceptance criteria:\n" + "\n".join(
                     f"- {a}" for a in acceptance_for(step)) + "\n" + rules
             base_prompt = (f"Task goal: {task['goal']}\n\nFull work log so far:\n{history}\n\n"
@@ -257,7 +257,7 @@ class LLMMemoryAgent:
             mem_s += time.perf_counter() - t0
             rules = step_rules(step)
             if self.criteria:
-                from .manager import acceptance_for      # lazy import: manager imports this module
+                from agents.roles.manager import acceptance_for      # lazy import: manager imports this module
                 rules = "Acceptance criteria:\n" + "\n".join(
                     f"- {a}" for a in acceptance_for(step)) + "\n" + rules
             # plain-text retry note from the SAVED error log (survives a crash)

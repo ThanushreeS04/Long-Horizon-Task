@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.durable import DurableMemoryManager
-from agents.llm import MockLLM
+from agents.memory.durable import DurableMemoryManager
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
 from agents.workflow import add_dependencies
 

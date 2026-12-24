@@ -1,6 +1,6 @@
 import time
-from .planner import Planner
-from .auditor import Auditor
+from agents.roles.planner import Planner
+from agents.roles.auditor import Auditor
 
 class BaselineAgent:
     # No persistent task-state file is read or written.

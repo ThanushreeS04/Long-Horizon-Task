@@ -3,9 +3,9 @@ import copy
 import json
 import time
 
-from .llm_agents import (MAX_ATTEMPTS, OutputAuditor, _Stats, _execute, _report,
+from agents.llm_agents import (MAX_ATTEMPTS, OutputAuditor, _Stats, _execute, _report,
                          make_code, now, step_number, step_rules)
-from .memory_manager import MemoryManager
+from agents.memory.memory_manager import MemoryManager
 
 MAX_REPLANS = 3
 

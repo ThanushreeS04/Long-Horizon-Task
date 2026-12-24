@@ -2,11 +2,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.budget import adaptive_budget_chars, count_tokens
-from agents.lessons import summarize_pytest_failure, record_failure_lesson
-from agents.memory_items import ItemStore
-from agents.repo_map import RepoGrounding
-from agents.trace_store import TraceStore
+from agents.memory.budget import adaptive_budget_chars, count_tokens
+from agents.memory.lessons import summarize_pytest_failure, record_failure_lesson
+from agents.memory.memory_items import ItemStore
+from agents.memory.repo_map import RepoGrounding
+from agents.memory.trace_store import TraceStore
 
 PYTEST_OUT = """\
 tests/test_slug.py:5: in test_unicode

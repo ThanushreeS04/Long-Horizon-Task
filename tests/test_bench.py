@@ -4,8 +4,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.llm import MockLLM
-from bench import one_trial
+from agents.llm.backends import MockLLM
+from benchmarks.bench import one_trial
 
 AGENTS = ["baseline", "baseline-window", "memory+criteria", "mea"]
 

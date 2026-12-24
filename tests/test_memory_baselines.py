@@ -5,8 +5,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import memory_baselines as mb
-from agents.llm import MockLLM
+from benchmarks import memory_baselines as mb
+from agents.llm.backends import MockLLM
 
 
 class Baselines(unittest.TestCase):

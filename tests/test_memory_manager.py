@@ -4,10 +4,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.executor import DemoEnvironment
-from agents.memory_agent import MemoryEnabledAgent
-from agents.memory_manager import MemoryManager
-from agents.planner import sample_task
+from agents.roles.executor import DemoEnvironment
+from agents.memory.memory_agent import MemoryEnabledAgent
+from agents.memory.memory_manager import MemoryManager
+from agents.roles.planner import sample_task
 
 
 class MemoryTests(unittest.TestCase):

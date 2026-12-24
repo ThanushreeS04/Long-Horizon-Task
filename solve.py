@@ -14,18 +14,18 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 
-from agents.guide import build_guide, slugify, write_guide
-from agents.llm import make_llm
-from agents.adapter import format_ledger, merge_ledgers
+from agents.tools.guide import build_guide, slugify, write_guide
+from agents.llm.backends import make_llm
+from agents.llm.adapter import format_ledger, merge_ledgers
 from agents.llm_agents import LLMBaselineAgent, LLMMemoryAgent, make_code, make_plan
 from agents.mea import MEAAgent
-from agents.durable import make_durable
-from agents.content_checks import ContentAuditor, ContentManager, default_constraints
-from agents.durable import DurableMemoryManager, make_durable
-from agents.sandbox_auditor import SandboxAuditor
-from agents.memory_hook import MemoryHook
-from agents.budget import TieredBudget
-from agents.repo_map import RepoGrounding, mentioned_files
+from agents.memory.durable import make_durable
+from agents.tools.content_checks import ContentAuditor, ContentManager, default_constraints
+from agents.memory.durable import DurableMemoryManager, make_durable
+from agents.roles.sandbox_auditor import SandboxAuditor
+from agents.memory.memory_hook import MemoryHook
+from agents.memory.budget import TieredBudget
+from agents.memory.repo_map import RepoGrounding, mentioned_files
 
 ROOT = Path(__file__).resolve().parent
 DATA = ROOT / "data"
@@ -143,7 +143,8 @@ def mk_mea(llm, path, args):
         hook = MemoryHook(items, budget_chars=args.hook_budget, mode=args.memory_hook,
                           grounding=grounding,
                           files_of=mentioned_files(grounding) if grounding else None,
-                          budget_fn=TieredBudget(args.hook_budget) if args.adaptive_budget else None)
+                          budget_fn=TieredBudget(args.hook_budget, args.token_limit) if args.adaptive_budget else None,
+                          recall_on_retry=args.recall_on_retry)
         if hook.store.recovered:
             print("\nMemory warning:", hook.store.recovered)
         kw["memory_hook"] = hook
@@ -195,6 +196,10 @@ def main():
                          "open = also relevant facts from any earlier step (costs more tokens)")
     ap.add_argument("--hook-budget", type=int, default=1200,
                     help="max characters of memory the hook adds to one prompt (default 1200)")
+    ap.add_argument("--recall-on-retry", action="store_true",
+                    help="with --memory-hook: bring back dropped memory items when a step is retried")
+    ap.add_argument("--token-limit", type=int, default=0,
+                    help="with --adaptive-budget: token budget for the run (0 = none)")
     ap.add_argument("--adaptive-budget", action="store_true",
                     help="with --memory-hook: shrink the memory section after failures or replans")
     ap.add_argument("--repo", default=None,

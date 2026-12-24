@@ -2,9 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.content_checks import (ContentAuditor, ContentManager, default_constraints,
+from agents.tools.content_checks import (ContentAuditor, ContentManager, default_constraints,
                                    foreign_syntax, unknown_imports)
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
 from agents.mea import MEAAgent
 from agents.workflow import add_dependencies

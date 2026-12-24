@@ -13,9 +13,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import agentic_run
-from agents.cleanup import RunFiles
-from agents.llm import MockLLM
-from agents.natural import NaturalRules, natural_fact
+from agents.memory.cleanup import RunFiles
+from agents.llm.backends import MockLLM
+from agents.tools.natural import NaturalRules, natural_fact
 
 
 class Chat(MockLLM):

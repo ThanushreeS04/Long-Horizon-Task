@@ -11,17 +11,17 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import agentic_run
-import synthetic_pipeline
-from agents.adapter import AgentAdapter, ModelRouter
-from agents.cleanup import RunFiles
-from agents.cot_executor import CoTExecutor
-from agents.env_auditor import EnvironmentAuditor
-from agents.hl_planner import HighLevelPlanner
-from agents.llm import MockLLM
+from benchmarks import synthetic_pipeline
+from agents.llm.adapter import AgentAdapter, ModelRouter
+from agents.memory.cleanup import RunFiles
+from agents.roles.cot_executor import CoTExecutor
+from agents.roles.env_auditor import EnvironmentAuditor
+from agents.roles.hl_planner import HighLevelPlanner
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
 from agents.mea import MEAAgent
-from agents.trajectory import export_trajectory
-from agents.workspace import Workspace
+from agents.memory.trajectory import export_trajectory
+from agents.tools.workspace import Workspace
 
 
 class Tamper(CoTExecutor):

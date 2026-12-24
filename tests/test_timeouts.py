@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from net_guard import needs_loopback
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from agents.timeouts import LLMTimeout, post_json
+from agents.tools.timeouts import LLMTimeout, post_json
 
 
 def make_handler(delay):

@@ -3,11 +3,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import OutputAuditor, make_plan, make_code
 from agents.workflow import (WorkflowBaselineAgent, WorkflowMemoryAgent,
                              add_dependencies, make_alternative, ready_step)
-from recovery_bench import FaultyLLM
+from benchmarks.recovery_bench import FaultyLLM
 
 GOAL = "Compare options, then write a recommendation"
 

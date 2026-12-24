@@ -8,8 +8,8 @@ from pathlib import Path
 from unittest import mock
 
 import solve
-from agents.guide import build_guide, slugify, write_guide
-from agents.llm import MockLLM
+from agents.tools.guide import build_guide, slugify, write_guide
+from agents.llm.backends import MockLLM
 from agents.llm_agents import LLMBaselineAgent, LLMMemoryAgent, make_code, make_plan, split_fact
 
 STEP = {"id": "step-3", "code": make_code(3)}

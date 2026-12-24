@@ -5,7 +5,7 @@ import unittest
 import urllib.error
 from unittest import mock
 
-from agents.llm import GeminiLLM, make_llm
+from agents.llm.backends import GeminiLLM, make_llm
 
 REPLY = {"candidates": [{"content": {"parts": [{"text": "hidden", "thought": True}, {"text": "hello"}]}}],
          "usageMetadata": {"promptTokenCount": 7, "candidatesTokenCount": 2, "thoughtsTokenCount": 3}}

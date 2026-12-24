@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from agents.memory_manager import MemoryManager
+from agents.memory.memory_manager import MemoryManager
 
 
 def make_state(n_facts, pending=("step-99",), errors=()):

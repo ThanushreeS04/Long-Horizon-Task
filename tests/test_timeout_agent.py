@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import LLMMemoryAgent
-from agents.timeouts import LLMTimeout
+from agents.tools.timeouts import LLMTimeout
 from tests.test_llm_agents import make_task
 
 

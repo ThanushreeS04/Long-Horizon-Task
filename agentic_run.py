@@ -16,7 +16,7 @@ Examples
   python agentic_run.py --resume runs/<id>_state.json --answer "USD 5,000"      (continue the paused run)
   python agentic_run.py "Plan a calculator" --llm ollama --model qwen2.5:3b --small --steps 5   (small local model)
   python agentic_run.py "..." --planner-adapter adapters/planner --base-model meta-llama/Llama-3.1-8B-Instruct
-  python -m agents.cleanup                                                      (delete last run's files now)
+  python -m agents.memory.cleanup                                                      (delete last run's files now)
 """
 import argparse
 import contextlib
@@ -27,24 +27,24 @@ import sys
 from datetime import datetime
 from pathlib import Path
 
-from agents.adapter import DEFAULT_BUDGETS, AgentAdapter, ModelRouter
-from agents.cleanup import RUNS, RunFiles
-from agents.cot_executor import CoTExecutor
-from agents.env_auditor import EnvironmentAuditor
-from agents.harness import ExternalCLIHarness, ToolLoopHarness
-from agents.hl_planner import HighLevelPlanner
-from agents.human import make_ask_fn
-from agents.llm import make_llm
-from agents.llm_auditor import LLMAuditor
-from agents.llm_manager import LLMManager
-from agents.manager import Manager
+from agents.llm.adapter import DEFAULT_BUDGETS, AgentAdapter, ModelRouter
+from agents.memory.cleanup import RUNS, RunFiles
+from agents.roles.cot_executor import CoTExecutor
+from agents.roles.env_auditor import EnvironmentAuditor
+from agents.tools.harness import ExternalCLIHarness, ToolLoopHarness
+from agents.roles.hl_planner import HighLevelPlanner
+from agents.tools.human import make_ask_fn
+from agents.llm.backends import make_llm
+from agents.roles.llm_auditor import LLMAuditor
+from agents.roles.llm_manager import LLMManager
+from agents.roles.manager import Manager
 from agents.mea import Auditor, MEAAgent
-from agents.memory_manager import MemoryManager
-from agents.natural import NaturalRules
-from agents.observation_gc import ObservationGC
-from agents.state_replanner import StateReplanner
-from agents.trajectory import export_trajectory
-from agents.workspace import Workspace
+from agents.memory.memory_manager import MemoryManager
+from agents.tools.natural import NaturalRules
+from agents.memory.observation_gc import ObservationGC
+from agents.roles.state_replanner import StateReplanner
+from agents.memory.trajectory import export_trajectory
+from agents.tools.workspace import Workspace
 
 ROOT = Path(__file__).resolve().parent
 
@@ -133,7 +133,7 @@ def _run(args):
     planner_llm = role_llm(args.manager_model)
     executor_llm = role_llm(args.executor_model)
     if args.planner_adapter or args.executor_adapter:
-        from agents.hf_lora import HuggingFaceLoRABackend
+        from agents.llm.hf_lora import HuggingFaceLoRABackend
         if args.planner_adapter:
             planner_llm = HuggingFaceLoRABackend(args.planner_adapter, args.base_model)
         if args.executor_adapter:

@@ -1,6 +1,6 @@
 import unittest
 
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import LLMBaselineAgent, make_plan
 
 

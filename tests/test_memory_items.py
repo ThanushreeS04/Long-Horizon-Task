@@ -3,8 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.memory_items import ItemStore, Retriever, tokenize, STALE, SUPERSEDED
-from agents.memory_manager import MemoryManager
+from agents.memory.memory_items import ItemStore, Retriever, tokenize, STALE, SUPERSEDED
+from agents.memory.memory_manager import MemoryManager
 
 
 def make_store(n=60):

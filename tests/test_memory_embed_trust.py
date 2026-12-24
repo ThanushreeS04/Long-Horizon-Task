@@ -2,11 +2,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.memory_embed import EmbeddingIndex, HybridRetriever, cosine
-from agents.memory_hook import MemoryHook
-from agents.memory_items import ItemStore, Retriever
-from agents.memory_trust import sanitize_untrusted
-from agents.trace_store import TraceStore
+from agents.memory.memory_embed import EmbeddingIndex, HybridRetriever, cosine
+from agents.memory.memory_hook import MemoryHook
+from agents.memory.memory_items import ItemStore, Retriever
+from agents.memory.memory_trust import sanitize_untrusted
+from agents.memory.trace_store import TraceStore
 
 CONCEPTS = {"database": 0, "postgres": 0, "cost": 1, "pricing": 1, "cache": 2, "redis": 2}
 

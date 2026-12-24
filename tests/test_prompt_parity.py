@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import LLMMemoryAgent, make_plan
 
 

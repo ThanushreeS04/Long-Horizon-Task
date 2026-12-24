@@ -2,13 +2,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agents.durable import (CheckpointStore, DurableMemoryManager, Journal,
+from agents.memory.durable import (CheckpointStore, DurableMemoryManager, Journal,
                             make_durable, reconcile, validate_state)
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
 from agents.mea import Executor, MEAAgent
 from agents.workflow import add_dependencies
-from agents.workspace import Workspace
+from agents.tools.workspace import Workspace
 
 GOAL = "Compare options, then write a recommendation"
 
@@ -159,8 +159,8 @@ class ReconcileTests(unittest.TestCase):
 
 class MetricsTests(unittest.TestCase):
     def test_probe_reports_sizes_recall_and_ram(self):
-        from agents.memory_manager import MemoryManager
-        from agents.memory_metrics import MemoryProbe, PeakRAM
+        from agents.memory.memory_manager import MemoryManager
+        from agents.memory.memory_metrics import MemoryProbe, PeakRAM
         mem = MemoryManager(tmpdir() / "m.json")
         probe = MemoryProbe(mem, budget_chars=1500)
         state = mem.create_or_load(make_task(6))

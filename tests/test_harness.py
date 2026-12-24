@@ -11,16 +11,16 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import agentic_run
-from agents.adapter import AgentAdapter, ModelRouter
-from agents.cleanup import RunFiles
-from agents.cot_executor import CoTExecutor
-from agents.env_auditor import EnvironmentAuditor
-from agents.harness import ExternalCLIHarness, ToolBox, ToolLoopHarness, parse_action
-from agents.llm import MockLLM
+from agents.llm.adapter import AgentAdapter, ModelRouter
+from agents.memory.cleanup import RunFiles
+from agents.roles.cot_executor import CoTExecutor
+from agents.roles.env_auditor import EnvironmentAuditor
+from agents.tools.harness import ExternalCLIHarness, ToolBox, ToolLoopHarness, parse_action
+from agents.llm.backends import MockLLM
 from agents.llm_agents import _Stats, make_plan
 from agents.mea import MEAAgent
-from agents.natural import NaturalRules
-from agents.workspace import Workspace
+from agents.tools.natural import NaturalRules
+from agents.tools.workspace import Workspace
 
 PROSE = "This is the finished work, written out concretely and specifically for the reader. " * 3
 STEP = {"id": "step-1", "description": "d", "code": "K1-aaaa", "final": False}

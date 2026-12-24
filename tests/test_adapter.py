@@ -3,9 +3,9 @@ import time
 import unittest
 from pathlib import Path
 
-from agents.adapter import (AgentAdapter, Ledger, ModelRouter, RoleLLM, format_ledger,
+from agents.llm.adapter import (AgentAdapter, Ledger, ModelRouter, RoleLLM, format_ledger,
                             merge_ledgers)
-from agents.llm import MockLLM
+from agents.llm.backends import MockLLM
 from agents.llm_agents import make_plan
 from agents.mea import MEAAgent
 

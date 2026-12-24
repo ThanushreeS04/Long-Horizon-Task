@@ -6,17 +6,17 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from agents.adapter import AgentAdapter, ModelRouter
-from agents.cleanup import RunFiles
+from agents.llm.adapter import AgentAdapter, ModelRouter
+from agents.memory.cleanup import RunFiles
 from agents.cot import extract_json, split_think
-from agents.cot_executor import CoTExecutor
-from agents.hl_planner import HighLevelPlanner
-from agents.llm import MockLLM
-from agents.llm_auditor import LLMAuditor
-from agents.llm_manager import LLMManager
+from agents.roles.cot_executor import CoTExecutor
+from agents.roles.hl_planner import HighLevelPlanner
+from agents.llm.backends import MockLLM
+from agents.roles.llm_auditor import LLMAuditor
+from agents.roles.llm_manager import LLMManager
 from agents.mea import MEAAgent
-from agents.observation_gc import ObservationGC
-from agents.state_replanner import StateReplanner
+from agents.memory.observation_gc import ObservationGC
+from agents.roles.state_replanner import StateReplanner
 
 
 class Scripted(MockLLM):

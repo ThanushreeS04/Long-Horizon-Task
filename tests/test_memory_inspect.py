@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 import memory_inspect as mi
-from agents.memory_items import ItemStore
+from agents.memory.memory_items import ItemStore
 
 
 def sample_store(path=None):
