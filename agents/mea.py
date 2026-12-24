@@ -187,6 +187,11 @@ class MEAAgent:
                         r["input_tokens"] + r["output_tokens"] for r in self.adapter.ledger.rows.values())
                 self.memory_hook.before_step(contract, step, state)
             result = self.executor.run(state["goal"], contract, step, stats)
+            if getattr(self.memory_hook, "recall_on_request", False):
+                asked = self.memory_hook.requested(result.get("output", ""))
+                if asked:                        # answer the request with one more call
+                    contract["memory_context"] = contract.get("memory_context", []) + asked
+                    result = self.executor.run(state["goal"], contract, step, stats)
             with self._timed("auditor", self.auditor):
                 audit = self.auditor.audit(contract, step, result, state)
             if self.llm_audit and audit["verified"]:

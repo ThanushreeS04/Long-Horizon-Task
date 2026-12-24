@@ -203,11 +203,13 @@ class Retriever:
     def build_context(self, store, query, budget_chars=2000, boost_steps=()):
         """Same idea as MemoryManager.build_bounded_context, but relevance decides what stays.
         Items are kept whole or dropped (a code is never cut); the dropped ids are listed.
-        The size check uses the exact serialized context, so the budget is never exceeded
-        (except when a single pinned item alone is larger than the budget)."""
+        The budget counts the lines that reach the prompt, so it is never exceeded (except when
+        a single pinned item alone is larger). Only the best lesson of another step keeps its rank."""
         ranked = self.rank(store, query, boost_steps)
         pinned = [i for s, i in ranked if i.kind in self.pin_kinds]
         rest = [i for s, i in ranked if i.kind not in self.pin_kinds]
+        others = [i for i in rest if i.kind == "lesson" and i.step_id not in boost_steps]
+        rest = [i for i in rest if i not in others[1:]] + others[1:]   # one keeps its rank
         lines = {}
         for i in pinned + rest:
             lines[i.id] = {"id": i.id, "kind": i.kind, "step": i.step_id,
@@ -221,14 +223,12 @@ class Retriever:
                     "recall_ids": dropped_ids[:40]}            # fetch any of these by id
 
         everything = pinned + rest
-        kept, skipped = [], []
-        for n, i in enumerate(everything):
-            later = [j.id for j in everything[n + 1:]]
-            if len(json.dumps(render(kept + [i], skipped + later))) <= budget_chars \
-                    or (i in pinned and not kept):
+        kept, used = [], 0
+        for i in everything:
+            size = len(f"[{i.kind}] {lines[i.id]['text']}") + 1
+            if used + size <= budget_chars or (i in pinned and not kept):
                 kept.append(i)
-            else:
-                skipped.append(i.id)
+                used += size
         kept_ids = {i.id for i in kept}
         dropped = [i.id for i in everything if i.id not in kept_ids]
         for i in kept:

@@ -22,7 +22,7 @@ class TestMemoryItems(unittest.TestCase):
     def test_needle_survives_where_recency_drops_it(self):
         store = make_store()
         ctx = Retriever().build_context(store, "compare postgres pricing", budget_chars=900)
-        self.assertLessEqual(len(json.dumps(ctx)), 900)
+        self.assertLessEqual(sum(len(f"[{f['kind']}] {f['text']}") + 1 for f in ctx["key_facts"]), 900)
         self.assertTrue(any("K003" in f["text"] for f in ctx["key_facts"]))
         self.assertGreater(ctx["older_facts_dropped"], 0)
         # the existing recency-based builder loses the same fact under the same budget

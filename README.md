@@ -26,7 +26,7 @@ Optional: [Ollama](https://ollama.com) for a real local model (tested with `qwen
 ~~~
 python -m unittest discover -s tests
 ~~~
-227 tests, about 10 seconds, no model and no internet. A few tests start a tiny fake
+247 tests, about 10 seconds, no model and no internet. A few tests start a tiny fake
 server on 127.0.0.1; they skip automatically if the OS blocks loopback sockets.
 
 ## Run on the mock model (offline, fast)
@@ -177,4 +177,8 @@ Arranged like github.com/d4rk3stV0id/AdaLongHorizon (packages by responsibility)
     data/ outputs/ docs/
 
 New memory options for solve.py (with --memory-hook):
---adaptive-budget, --token-limit N, --recall-on-retry
+--adaptive-budget, --token-limit N, --recall-on-retry, --track-decisions,
+--cross-task, --recall-on-request, --consolidate N
+
+The memory budget counts the text that reaches the prompt. Results measured before this
+change are not comparable with later ones.

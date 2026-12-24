@@ -145,7 +145,10 @@ def mk_mea(llm, path, args):
                           files_of=mentioned_files(grounding) if grounding else None,
                           budget_fn=TieredBudget(args.hook_budget, args.token_limit) if args.adaptive_budget else None,
                           recall_on_retry=args.recall_on_retry,
-                          track_decisions=args.track_decisions)
+                          track_decisions=args.track_decisions,
+                          shared_path=DATA / "memory_items" / "shared_lessons.json" if args.cross_task else None,
+                          recall_on_request=args.recall_on_request,
+                          consolidate_after=args.consolidate)
         if hook.store.recovered:
             print("\nMemory warning:", hook.store.recovered)
         kw["memory_hook"] = hook
@@ -199,6 +202,12 @@ def main():
                     help="max characters of memory the hook adds to one prompt (default 1200)")
     ap.add_argument("--track-decisions", action="store_true",
                     help="with --memory-hook: a new 'DECISION name = value' line replaces the old one")
+    ap.add_argument("--cross-task", action="store_true",
+                    help="with --memory-hook: reuse lessons from earlier tasks on the same --repo")
+    ap.add_argument("--recall-on-request", action="store_true",
+                    help="with --memory-hook: the model may ask for a dropped item with RECALL <id>")
+    ap.add_argument("--consolidate", type=int, default=0, metavar="N",
+                    help="with --memory-hook open: merge old facts into summaries beyond N facts")
     ap.add_argument("--recall-on-retry", action="store_true",
                     help="with --memory-hook: bring back dropped memory items when a step is retried")
     ap.add_argument("--token-limit", type=int, default=0,

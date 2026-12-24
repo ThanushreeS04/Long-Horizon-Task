@@ -35,4 +35,10 @@ def render(data_dir):
         ["Step", "Budget (chars)", "Shown", "Dropped", "Recalled"],
         [[e.get("step"), e.get("budget_chars"), ", ".join(e.get("shown", [])), e.get("dropped"),
           ", ".join(e.get("recalled", []))] for e in log]))
+    why = [[e.get("step"), w["id"], w["kind"], w["score"], w["result"], w["text"]]
+           for e in log for w in e.get("why", [])]
+    if why:
+        parts.append("<h2>Why was this shown?</h2><p>Higher scores are picked first. Only one "
+                     "lesson from another step keeps its rank.</p>"
+                     + _table(["Step", "Id", "Kind", "Score", "Result", "Text"], why))
     return "".join(parts)
