@@ -1,0 +1,74 @@
+{
+  "settings": {
+    "sizes": [
+      40
+    ],
+    "budget": 900,
+    "trials": 3,
+    "retriever": "bm25",
+    "llm": "gemini",
+    "model": null
+  },
+  "rows": [
+    {
+      "config": "all on",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 6
+    },
+    {
+      "config": "no stale check",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 5
+    },
+    {
+      "config": "no decisions",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3250,
+      "correct": 6
+    },
+    {
+      "config": "no lessons",
+      "size": 40,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3057,
+      "correct": 8
+    },
+    {
+      "config": "+ adaptive",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 4
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 5
+    }
+  ]
+}

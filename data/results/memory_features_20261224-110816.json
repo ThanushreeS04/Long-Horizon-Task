@@ -1,0 +1,556 @@
+{
+  "settings": {
+    "sizes": [
+      10,
+      40,
+      80
+    ],
+    "budget": 900,
+    "trials": 3,
+    "retriever": "bm25",
+    "llm": "none",
+    "model": null
+  },
+  "rows": [
+    {
+      "config": "all on",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4671,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4671,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4671,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 10,
+      "needed": 6,
+      "found": 3,
+      "outdated": 2,
+      "lesson": 8,
+      "chars": 4587,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 10,
+      "needed": 6,
+      "found": 3,
+      "outdated": 2,
+      "lesson": 8,
+      "chars": 4587,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 10,
+      "needed": 6,
+      "found": 3,
+      "outdated": 2,
+      "lesson": 8,
+      "chars": 4587,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 10,
+      "needed": 6,
+      "found": 3,
+      "outdated": 2,
+      "lesson": 8,
+      "chars": 3995,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 10,
+      "needed": 6,
+      "found": 3,
+      "outdated": 2,
+      "lesson": 8,
+      "chars": 3995,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 10,
+      "needed": 6,
+      "found": 3,
+      "outdated": 2,
+      "lesson": 8,
+      "chars": 3995,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 10,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3986,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 10,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3986,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 10,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3986,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3290,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3290,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3290,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 5346,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 5346,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 10,
+      "needed": 6,
+      "found": 5,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 5346,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3841,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3250,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3250,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 40,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3250,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 40,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3057,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 40,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3057,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 40,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3057,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 40,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3765,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3765,
+      "correct": 0
+    },
+    {
+      "config": "all on",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 3765,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3765,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3765,
+      "correct": 0
+    },
+    {
+      "config": "no stale check",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3765,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3170,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3170,
+      "correct": 0
+    },
+    {
+      "config": "no decisions",
+      "size": 80,
+      "needed": 6,
+      "found": 4,
+      "outdated": 1,
+      "lesson": 8,
+      "chars": 3170,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 80,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3059,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 80,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3059,
+      "correct": 0
+    },
+    {
+      "config": "no lessons",
+      "size": 80,
+      "needed": 6,
+      "found": 6,
+      "outdated": 0,
+      "lesson": 0,
+      "chars": 3059,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 80,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 80,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive",
+      "size": 80,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 2432,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 80,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 80,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 0
+    },
+    {
+      "config": "+ adaptive, recall",
+      "size": 80,
+      "needed": 6,
+      "found": 3,
+      "outdated": 0,
+      "lesson": 8,
+      "chars": 4590,
+      "correct": 0
+    }
+  ]
+}

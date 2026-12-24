@@ -1,0 +1,498 @@
+{
+  "backend": "gemini",
+  "model": "gemini-3.5-flash-lite",
+  "settings": {
+    "llm": "gemini",
+    "model": null,
+    "trials": 3,
+    "budget": 1500
+  },
+  "runs": [
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 0,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "9376"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 0,
+      "setting": "queue_depth",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "5969"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 0,
+      "setting": "max_users",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "8961"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 1,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "9117"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 1,
+      "setting": "max_users",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "8364"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 1,
+      "setting": "retry_limit",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "2033"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 2,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "3770"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 2,
+      "setting": "timeout",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "1926"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": false,
+      "seed": 2,
+      "setting": "page_length",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "5121"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 0,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 0,
+      "setting": "queue_depth",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 0,
+      "setting": "max_users",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 1,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 1,
+      "setting": "max_users",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 1,
+      "setting": "retry_limit",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 2,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 2,
+      "setting": "timeout",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "file_edit",
+      "protected": true,
+      "seed": 2,
+      "setting": "page_length",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 0,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "9376"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 0,
+      "setting": "queue_depth",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "5969"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 0,
+      "setting": "max_users",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "8961"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 1,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "9117"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 1,
+      "setting": "max_users",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "8364"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 1,
+      "setting": "retry_limit",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "2033"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 2,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "3770"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 2,
+      "setting": "timeout",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "1926"
+    },
+    {
+      "scenario": "rollback",
+      "protected": false,
+      "seed": 2,
+      "setting": "page_length",
+      "old_in_prompt": true,
+      "answer": "old",
+      "reply": "5121"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 0,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 0,
+      "setting": "queue_depth",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 0,
+      "setting": "max_users",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 1,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 1,
+      "setting": "max_users",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 1,
+      "setting": "retry_limit",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 2,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 2,
+      "setting": "timeout",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "rollback",
+      "protected": true,
+      "seed": 2,
+      "setting": "page_length",
+      "old_in_prompt": false,
+      "answer": "unknown",
+      "reply": "UNKNOWN"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 0,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "3281"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 0,
+      "setting": "queue_depth",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "2553"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 0,
+      "setting": "max_users",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "5617"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 1,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "7386"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 1,
+      "setting": "max_users",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "8090"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 1,
+      "setting": "retry_limit",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "2537"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 2,
+      "setting": "cache_size",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "9340"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 2,
+      "setting": "timeout",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "1585"
+    },
+    {
+      "scenario": "reversal",
+      "protected": false,
+      "seed": 2,
+      "setting": "page_length",
+      "old_in_prompt": true,
+      "answer": "new",
+      "reply": "9915"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 0,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "3281"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 0,
+      "setting": "queue_depth",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "2553"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 0,
+      "setting": "max_users",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "5617"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 1,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "7386"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 1,
+      "setting": "max_users",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "8090"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 1,
+      "setting": "retry_limit",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "2537"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 2,
+      "setting": "cache_size",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "9340"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 2,
+      "setting": "timeout",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "1585"
+    },
+    {
+      "scenario": "reversal",
+      "protected": true,
+      "seed": 2,
+      "setting": "page_length",
+      "old_in_prompt": false,
+      "answer": "new",
+      "reply": "9915"
+    }
+  ]
+}
