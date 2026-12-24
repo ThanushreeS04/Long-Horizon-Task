@@ -1,0 +1,13 @@
+scenario,conflict_check,wrong_value_shown,correct
+name = value,off,10/10,10/10
+name = value,on,0/10,10/10
+plain sentence,off,10/10,10/10
+plain sentence,on,0/10,10/10
+changed twice,off,10/10,10/10
+changed twice,on,0/10,10/10
+old mentioned again,off,10/10,10/10
+old mentioned again,on,10/10,10/10
+new phrasing,off,10/10,10/10
+new phrasing,on,10/10,10/10
+wrong fact added later,off,10/10,0/10
+wrong fact added later,on,10/10,0/10

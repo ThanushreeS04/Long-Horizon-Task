@@ -24,6 +24,8 @@ from agents.tools.content_checks import ContentAuditor, ContentManager, default_
 from agents.memory.durable import DurableMemoryManager, make_durable
 from agents.roles.sandbox_auditor import SandboxAuditor
 from agents.memory.memory_hook import MemoryHook
+from agents.memory.events import LoggedLLM
+from agents.memory.runlock import RunLock, TaskLocked
 from agents.memory.budget import TieredBudget
 from agents.memory.repo_map import RepoGrounding, mentioned_files
 
@@ -148,7 +150,8 @@ def mk_mea(llm, path, args):
                           track_decisions=args.track_decisions,
                           shared_path=DATA / "memory_items" / "shared_lessons.json" if args.cross_task else None,
                           recall_on_request=args.recall_on_request,
-                          consolidate_after=args.consolidate)
+                          consolidate_after=args.consolidate,
+                          half_life=args.decay, check_conflicts=args.conflict_check)
         if hook.store.recovered:
             print("\nMemory warning:", hook.store.recovered)
         kw["memory_hook"] = hook
@@ -219,6 +222,12 @@ def main():
                          "once those files change")
     ap.add_argument("--sandbox", action="store_true",
                     help="MEA only: run code blocks and step tests in an isolated process")
+    ap.add_argument("--decay", type=int, default=0, metavar="N",
+                    help="with --memory-hook: an unused memory loses half its score every N new items")
+    ap.add_argument("--conflict-check", action="store_true",
+                    help="with --memory-hook: a newer 'name = value' outranks an older, different one")
+    ap.add_argument("--events", action="store_true",
+                    help="log every model call to data/events/<task_id>.jsonl")
     args = ap.parse_args()
     HOOKS.clear()
     if (args.adaptive_budget or args.repo) and not args.memory_hook:
@@ -238,6 +247,12 @@ def main():
     llm = make_llm(args.llm, args.model)
     print(f"\nTask: {goal}\nBackend: {llm.name}   Steps: {n}   Crash after: {k or 'never'}")
     task_id = args.task_id or "solve-" + datetime.now().strftime("%Y%m%d-%H%M%S%f")
+    try:
+        lock = RunLock(DATA / "locks", task_id).acquire() if args.task_id else None
+    except TaskLocked as exc:
+        sys.exit(f"Error: {exc}.")
+    if args.events:
+        llm = LoggedLLM(llm, DATA / "events" / f"{task_id}.jsonl")
     saved = None
     if args.task_id and args.durable and args.only == "mea":
         saved_file = DATA / "durable_run" / f"{task_id}_mea.json"
@@ -261,6 +276,7 @@ def main():
         if args.only in ("both", "all", "baseline"):
             kept = (f"keeps only its last {args.baseline_window} outputs" if args.baseline_window
                     else "keeps its whole log")
+            llm.agent = "baseline"
             banner(f"BASELINE AGENT  (no memory: {kept}, saves nothing)")
             sessions = []
             if k:
@@ -274,6 +290,7 @@ def main():
             results["baseline"] = merge(sessions)
 
         if args.only in ("both", "all", "memory"):
+            llm.agent = "memory"
             banner("MEMORY AGENT  (saves progress to JSON, compact context, resumes)")
             mem_path = Path(tmp.name) / f"{task['task_id']}_memory.json"
             sessions = []
@@ -288,6 +305,7 @@ def main():
             results["memory"] = merge(sessions)
 
         if args.only in ("all", "mea"):
+            llm.agent = "mea"
             banner("MEA AGENT  (Manager -> Executor -> Auditor loop: contracts, fresh context, replanning "
                    + ("ON)" if args.mea_replan else "off)"))
             run_dir = (DATA / "durable_run") if args.durable else Path(tmp.name)   # durable files are kept
@@ -311,6 +329,8 @@ def main():
                 results["mea"]["memory_log"] = [e for h in HOOKS for e in h.log]
     finally:
         tmp.cleanup()
+        if lock:
+            lock.release()
 
     for r in results.values():
         r["completed"] = r["final_verified"]

@@ -28,7 +28,8 @@ class MemoryHook:
     def __init__(self, path=None, budget_chars=1200, mode="strict", max_fact_chars=300,
                  grounding=None, files_of=None, retriever=None, budget_fn=None,
                  recall_on_retry=False, track_decisions=False,
-                 shared_path=None, recall_on_request=False, consolidate_after=0):
+                 shared_path=None, recall_on_request=False, consolidate_after=0,
+                 half_life=0, check_conflicts=False):
         """grounding: optional RepoGrounding. files_of(step, result) -> list of repo-relative
         paths the result depends on. With both, items are bound to file hashes and become
         stale (and are no longer shown) when those files change."""
@@ -38,7 +39,8 @@ class MemoryHook:
         self.store = ItemStore(path)
         # retriever: any object with Retriever's build_context API (e.g. memory_embed.HybridRetriever).
         # budget_fn(contract, step, state) -> chars lets the budget follow the task (see budget.py).
-        self.retriever = retriever or Retriever(item_chars=max_fact_chars)
+        self.retriever = retriever or Retriever(item_chars=max_fact_chars, half_life=half_life,
+                                                check_conflicts=check_conflicts)
         self.budget_fn = budget_fn
         self.recall_on_retry = recall_on_retry     # bring back dropped items when a step is retried
         self.track_decisions = track_decisions     # a new value replaces the old one of that name
@@ -152,6 +154,8 @@ class MemoryHook:
                         for score, i in ranked]
         if getattr(self.budget_fn, "last", None):      # TieredBudget also says why
             entry.update(self.budget_fn.last)
+        if getattr(self.retriever, "conflicts", None):
+            entry["conflicts"] = list(self.retriever.conflicts)
         self.log.append(entry)
         self.injected += len(lines)
         if lines:

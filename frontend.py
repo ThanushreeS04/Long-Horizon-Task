@@ -6,7 +6,8 @@ Open http://127.0.0.1:8000
 """
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
+from agents.memory import memory_lab
 import json
 import os
 import re
@@ -24,56 +25,80 @@ CURRENT = {"proc": None, "stopped": False}      # the running solve.py, so Stop 
 AGENTS = {"all": "all", "baseline+memory": "both", "memory": "memory", "mea": "mea", "baseline": "baseline"}
 
 PAGE = r"""<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Long-Horizon Agent | Insight Dashboard</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long-Horizon Agent | Memory Lab</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
-:root{--bg:#f7f7fc;--panel:#fff;--ink:#171936;--muted:#70738f;--line:#e8e7f3;--purple:#7254df;--purple2:#eeeaff;--blue:#4c91f0;--green:#39b98b;--orange:#efa34b;--shadow:0 8px 28px #34236c0b}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px 'DM Sans',sans-serif}
-.wrap{max-width:1220px;margin:auto;padding:34px 30px 50px}.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.brand{font-size:14px;font-weight:800;letter-spacing:.2px}.brand span{color:var(--purple)}.local{font-size:12px;color:#328b6e;background:#e8f8f1;border:1px solid #ccefe1;padding:8px 12px;border-radius:20px}
-h1{font-size:30px;letter-spacing:-1px;margin:0 0 6px;font-weight:800}.sub{margin:0;color:var(--muted);font-size:14px}.section{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:var(--shadow);margin-top:22px}.section-head{font-size:16px;font-weight:800;margin:0 0 16px}.section-head small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:3px}
-label{display:block;font-size:12px;font-weight:700;color:#4e506d;margin:0 0 8px}textarea,input,select{font:inherit;width:100%;border:1px solid #dedced;border-radius:11px;background:#fff;color:var(--ink);padding:12px 13px;outline:none}textarea{min-height:104px;resize:vertical;line-height:1.5}textarea:focus,input:focus,select:focus{border-color:#9a86f0;box-shadow:0 0 0 3px #7254df14}.settings{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr auto;gap:14px;align-items:end;margin-top:16px}.run{border:0;border-radius:11px;background:var(--purple);color:#fff;font-weight:700;padding:13px 20px;cursor:pointer;white-space:nowrap;height:43px}.run:hover{background:#5e42cb}.run:disabled{opacity:.55;cursor:wait}.model-wrap{display:none;margin-top:14px;max-width:320px}.status{display:none;margin-top:14px;padding:10px 12px;border-radius:10px;background:#f1efff;color:#5742b4;font-size:12px}.status.error{background:#fff0f0;color:#b43f4a}
-.results{display:none}.results-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:15px}.results-head h2{font-size:20px;margin:0}.meta{font-size:11px;color:var(--muted)}.success{font-size:12px;color:#23835f;background:#e9f8f1;border:1px solid #ccefe1;padding:7px 11px;border-radius:20px;white-space:nowrap}
-.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fff;min-height:104px}.metric:nth-child(1){background:#f4f0ff}.metric:nth-child(2){background:#eef5ff}.metric:nth-child(3){background:#edfaf5}.metric:nth-child(4){background:#fff6ec}.metric-label{font-size:12px;color:#626580}.metric-value{font-size:25px;font-weight:800;letter-spacing:-.7px;margin-top:8px}.metric-note{font-size:11px;color:var(--muted);margin-top:2px}
-.lower{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:14px;margin-top:14px}.subpanel{border:1px solid var(--line);border-radius:14px;padding:17px;background:#fff;min-width:0}.subpanel h3{font-size:14px;margin:0 0 16px}.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-bottom:16px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}.bar-group{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.bar-card{background:#fafaff;border:1px solid #efedf8;border-radius:11px;padding:12px}.bar-title{font-size:11px;color:var(--muted);margin-bottom:12px}.bars{height:112px;display:flex;align-items:end;gap:8px;border-bottom:1px solid #dcd9ec;padding:0 5px}.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:end;height:100%;gap:5px}.bar{width:100%;max-width:38px;border-radius:6px 6px 0 0;min-height:3px}.bar-value{font-size:10px;color:#555873}.bar-name{font-size:10px;color:var(--muted);margin-top:7px}.report-status{display:inline-block;color:#21845e;background:#e9f8f1;padding:6px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:12px}.report-text{font-size:12px;color:#565a76;line-height:1.6;white-space:pre-wrap;max-height:230px;overflow:auto}.table-wrap{overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:600px}th,td{text-align:left;padding:11px 13px;border-bottom:1px solid var(--line);font-size:11px}th{background:#f8f7fd;color:#666983;font-size:10px;text-transform:uppercase;letter-spacing:.5px}td:first-child{font-weight:700;color:#4d506c}tr:last-child td{border-bottom:0}.details{margin-top:12px;border:1px solid var(--line);border-radius:11px;background:#fff}.details summary{cursor:pointer;padding:12px 14px;font-size:12px;font-weight:700}.details pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:360px;overflow:auto;padding:13px;margin:0;border-top:1px solid var(--line);font:11px/1.5 Consolas,monospace;color:#4c5069;background:#fafaff}
-footer{margin-top:24px;color:#9a9bb0;font-size:10px;text-align:center}
-@media(max-width:850px){.settings{grid-template-columns:1fr 1fr}.lower{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.wrap{padding:22px 14px 35px}.header{margin-bottom:22px}h1{font-size:25px}.section{padding:17px}.settings{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.results-head{align-items:start;flex-direction:column}.bar-group{grid-template-columns:1fr}}
-</style></head>
-<body><main class="wrap">
-<header class="header"><div class="brand"><span>HORIZON</span> &nbsp;|&nbsp; AGENT INSIGHTS &nbsp;<a href="/memory">Memory view</a></div><div class="local">● Local project</div></header>
-<div><h1>Agent Insight Dashboard</h1><p class="sub">Run one task and compare how Baseline, Memory and MEA perform.</p></div>
-<section class="section">
- <h2 class="section-head">Run an experiment<small>Enter your task and choose the execution settings.</small></h2>
- <form id="taskForm"><label for="task">Task description</label><textarea id="task" required placeholder="e.g. Plan and design a student attendance management system. Include requirements, database design, implementation steps and testing."></textarea>
- <div class="settings"><div><label for="steps">Number of steps</label><input id="steps" type="number" min="3" max="30" value="8"></div><div><label for="backend">Backend</label><select id="backend"><option value="mock">Mock</option><option value="ollama">Ollama</option></select></div><div><label for="model">Model name</label><input id="model" value="qwen2.5:3b"></div><div><label for="agents">Agents to run</label><select id="agents"><option value="all">All three</option><option value="baseline+memory">Baseline + Memory</option><option value="memory">Memory only</option><option value="mea">MEA only</option><option value="baseline">Baseline only</option></select></div><button class="run" id="runBtn" type="submit">Run comparison →</button></div>
- <div class="status" id="status"></div><button class="run" id="stopBtn" type="button" style="display:none;margin-top:12px;background:#b43f4a">Stop run</button></form>
-</section>
-<section class="section results" id="results">
- <div class="results-head"><div><h2>Results overview</h2><div class="meta" id="runMeta"></div></div><div class="success" id="runStatus">● Run complete</div></div>
- <div class="metrics" id="metrics"></div>
- <div class="lower"><div class="subpanel"><h3>Agent comparison</h3><div class="legend"><span><i class="dot" style="background:#4c91f0"></i>Baseline</span><span><i class="dot" style="background:#39b98b"></i>Memory</span><span><i class="dot" style="background:#a184ed"></i>MEA</span></div><div class="bar-group" id="charts"></div></div>
- <div class="subpanel"><h3>Final report</h3><div class="report-status" id="reportStatus">Report generated</div><div class="report-text" id="finalOutput"></div></div></div>
- <div class="table-wrap"><table><thead id="tableHead"></thead><tbody id="tableBody"></tbody></table></div>
- <details class="details"><summary>Cost by role (MEA)</summary><div class="table-wrap" style="margin:0;border:0"><table><thead><tr><th>Role</th><th>Calls</th><th>In tokens</th><th>Out tokens</th><th>% of tokens</th><th>Seconds</th><th>Model</th></tr></thead><tbody id="roleBody"></tbody></table></div></details><details class="details"><summary>Step execution details</summary><pre id="stepOutput"></pre></details><details class="details"><summary>Raw experiment data</summary><pre id="rawOutput"></pre></details>
-</section>
-<section class="section" id="saved"><h2 class="section-head">Saved benchmark charts<small>Read-only. Drawn by make_charts.py from data/results; each title says whether it is a mock or real-model run.</small></h2><div id="savedCharts">Loading…</div></section><footer>Long-Horizon Agent · Memory Management Module</footer></main>
+:root{color-scheme:light;--bg:#eef0f8;--card:#fff;--ink:#1c1740;--mut:#66628a;--line:#dcdcef;--acc:#5b3fe0;--Baseline:#ee6c5a;--Memory:#0f9f94;--MEA:#7b5cf0;--warn:#e9a23b}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#120f26;--card:#1c1838;--ink:#eeecff;--mut:#a5a0cc;--line:#332d5c;--acc:#8b73ff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'Instrument Sans',system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:28px 18px 50px}nav{display:flex;justify-content:space-between;font-weight:700}a{color:var(--acc)}
+h1{font:800 clamp(34px,6vw,58px)/1.05 'Bricolage Grotesque',sans-serif;margin:42px 0 10px;max-width:15ch}
+h2{font:600 22px 'Bricolage Grotesque',sans-serif;margin:0 0 14px}.sub{color:var(--mut);max-width:60ch;margin:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:22px;min-width:0}
+label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}
+textarea,input,select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:90px;resize:vertical}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:14px 0}
+button{font:700 14px 'Instrument Sans',sans-serif;border:0;border-radius:10px;padding:11px 20px;cursor:pointer;background:var(--acc);color:#fff}button:disabled{opacity:.6;cursor:wait}
+.chip{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:500;padding:6px 12px;margin:8px 6px 0 0;border-radius:30px}
+#stopBtn{display:none;background:#b93849;margin-left:8px}.status{display:none;margin-top:12px}.status.error{color:var(--Baseline);white-space:pre-wrap}
+#results{display:none}
+.lane{display:grid;grid-template-columns:90px 1fr;gap:12px;align-items:center;margin:14px 0}.lane b{color:var(--c)}
+.cells{display:flex;gap:3px;flex-wrap:wrap}.cells i{width:18px;height:26px;border-radius:5px;background:var(--line)}
+.cells i.ok{background:var(--c)}.cells i.re{background:repeating-linear-gradient(45deg,var(--warn) 0 3px,transparent 3px 6px);border:1px solid var(--warn)}
+.track{background:var(--bg);border-radius:8px}.fill{background:var(--c);height:22px;border-radius:8px;min-width:4px;transition:width .7s}
+.scroll{overflow:auto;margin-top:12px}table{width:100%;border-collapse:collapse;min-width:520px;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;font-size:12px}summary{cursor:pointer;font-weight:700;margin-top:14px}
+img{display:block;max-width:100%;margin:10px 0;border-radius:12px;background:#fff}footer{color:var(--mut);font-size:12px;text-align:center;margin-top:24px}
+@media(prefers-reduced-motion:reduce){.fill{transition:none}}
+</style></head><body><main>
+<nav><span>Long-Horizon Agent</span><span><a href="/lab">Memory lab</a> · <a href="/memory">Memory view</a></span></nav>
+<h1>What does your agent remember after a crash?</h1>
+<p class="sub">Run one task with three agents and compare what each one redoes, and how large its prompts get.</p>
+<section><form id="taskForm"><label for="task">Task description</label><textarea id="task" required placeholder="e.g. Plan a student attendance management system"></textarea>
+<div id="chips"></div>
+<div class="set"><div><label for="steps">Number of steps</label><input id="steps" type="number" min="3" max="30" value="8"></div>
+<div><label for="backend">Backend</label><select id="backend"><option value="mock">Mock</option><option value="ollama">Ollama</option></select></div>
+<div><label for="model">Model name</label><input id="model" value="qwen2.5:3b" disabled></div>
+<div><label for="agents">Agents to run</label><select id="agents"><option value="all">All three</option><option value="baseline+memory">Baseline + Memory</option><option value="memory">Memory only</option><option value="mea">MEA only</option><option value="baseline">Baseline only</option></select></div></div>
+<p><label><input type="checkbox" id="conflict" style="width:auto"> Conflict check (MEA agent)</label><label><input type="checkbox" id="decay" style="width:auto"> Memory decay (MEA agent)</label></p>
+<button id="runBtn">Run comparison</button><button type="button" id="stopBtn">Stop run</button><div class="status" id="status" role="status"></div></form></section>
+<div id="results">
+<section><h2>Step memory</h2><p class="sub">Solid blocks are verified steps. Striped blocks are work repeated after the crash.</p><div id="lanes"></div></section>
+<section><h2>Largest prompt sent</h2><p class="sub">Peak tokens in one prompt. Shorter is better.</p><div id="tapes"></div></section>
+<section><h2>Prompt size per call</h2><p class="sub">Input tokens of each model call, in order.</p><div id="graph"></div></section>
+<section><h2>Full comparison</h2><p class="sub" id="runMeta"></p><div class="scroll"><table id="table"></table></div>
+<details><summary>Cost by role (MEA)</summary><div class="scroll"><table id="roles"></table></div></details>
+<details><summary>Final report</summary><pre id="finalOutput"></pre></details>
+<details><summary>Step execution details</summary><pre id="stepOutput"></pre></details>
+<details><summary>Raw experiment data</summary><pre id="rawOutput"></pre></details></section></div>
+<section><h2>Saved benchmark charts</h2><div id="savedCharts">Loading…</div></section>
+<footer>Long-Horizon Agent: Memory Management Module</footer></main>
 <script>
 const $=id=>document.getElementById(id),backend=$('backend');
-backend.addEventListener('change',()=>{$('model').disabled=backend.value!=='ollama';$('model').style.opacity=backend.value==='ollama'?'1':'.55'});$('model').disabled=true;$('model').style.opacity='.55';
-const fmt=n=>typeof n==='number'?n.toLocaleString(undefined,{maximumFractionDigits:2}):(n??'—');
-const get=(o,k,d=0)=>o&&o[k]!==undefined?o[k]:d;
-function metric(label,value,note){return `<div class="metric"><div class="metric-label">${label}</div><div class="metric-value">${value}</div><div class="metric-note">${note||''}</div></div>`}
-function chart(title,key,agents,lowerBetter=false){const vals=agents.map(a=>Number(get(a[1],key,0))||0),max=Math.max(...vals,1);return `<div class="bar-card"><div class="bar-title">${title}</div><div class="bars">${agents.map((a,i)=>{let h=vals[i]?Math.max(4,vals[i]/max*88):3;return `<div class="bar-col"><div class="bar-value">${fmt(vals[i])}</div><div class="bar" style="height:${h}px;background:${({Baseline:'#4c91f0',Memory:'#39b98b',MEA:'#a184ed'})[agents[i][0]]}"></div></div>`}).join('')}</div><div style="display:flex;justify-content:space-around">${agents.map(a=>`<span class="bar-name">${a[0]}</span>`).join('')}</div></div>`}
-$('taskForm').addEventListener('submit',async e=>{e.preventDefault();const btn=$('runBtn'),status=$('status');btn.disabled=true;btn.textContent='Running…';$('stopBtn').style.display='inline-block';status.style.display='block';status.className='status';status.textContent='Running the selected agents. Ollama may take a few minutes; press Stop to cancel.';$('results').style.display='none';try{const res=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:$('task').value,steps:Number($('steps').value),backend:backend.value,agents:$('agents').value,model:$('model').value.trim()})});const data=await res.json();if(!res.ok)throw Error(data.error||'Run failed');render(data);status.textContent='Experiment completed. Results are shown below.';$('results').style.display='block';$('results').scrollIntoView({behavior:'smooth'});}catch(err){status.className='status error';status.textContent=err.message}finally{btn.disabled=false;btn.textContent='Run comparison →';$('stopBtn').style.display='none'}});
-$('stopBtn').addEventListener('click',async()=>{try{await fetch('/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})}catch(e){}});
-fetch('/charts-list').then(r=>r.json()).then(list=>{const box=$('savedCharts');box.textContent='';if(!list.length){box.textContent='No charts yet. Run: python -m benchmarks.make_charts';return}list.forEach(n=>{const im=document.createElement('img');im.src='/charts/'+encodeURIComponent(n);im.alt=n;im.style.cssText='width:100%;max-width:760px;display:block;margin:10px 0;border:1px solid #e8e7f3;border-radius:12px';box.appendChild(im)})}).catch(()=>{$('savedCharts').textContent='Charts unavailable.'});
-function render(data){const r=data.results||{},agents=[['Baseline',r.baseline],['Memory',r.memory],['MEA',r.mea]].filter(a=>a[1]);const preferred=r.memory||r.mea||r.baseline||{};$('runMeta').textContent=`${data.backend||'mock'}${data.model?' · '+data.model:''} · ${data.steps} steps`;$('runStatus').textContent=preferred.completed?'✓ Completed':'● Run finished';$('metrics').innerHTML=[metric('Completion rate',preferred.completed?'100%':'Incomplete','Selected: '+(r.memory?'Memory':r.mea?'MEA':'Baseline')),metric('Verified steps',`${fmt(get(preferred,'verified_steps'))} / ${data.steps}`,'Steps verified'),metric('Input tokens',fmt(get(preferred,'input_tokens')),'Selected agent'),metric('Execution time',fmt(get(preferred,'elapsed_seconds'))+'s','Selected agent')].join('');
-$('charts').innerHTML=chart('Completion rate (%)','completed',agents.map(a=>[a[0],{completed:get(a[1],'completed')?100:0}]))+chart('Input tokens','input_tokens',agents)+chart('Execution time (s)','elapsed_seconds',agents);
-const rows=[['Completed',x=>x.completed?'Yes':'No'],['Verified steps',x=>fmt(get(x,'verified_steps'))],['LLM calls',x=>fmt(get(x,'llm_calls'))],['Rejected attempts',x=>fmt(get(x,'rejected_attempts'))],['Replans',x=>fmt(get(x,'replans'))],['Repeated steps after crash',x=>fmt(get(x,'repeated_steps'))],['Input tokens',x=>fmt(get(x,'input_tokens'))],['Output tokens',x=>fmt(get(x,'output_tokens'))],['Peak prompt tokens',x=>fmt(get(x,'peak_prompt_tokens'))],['Facts recalled',x=>`${fmt(get(x,'facts_recalled'))} / ${fmt(get(x,'facts_total'))}`],['Memory overhead',x=>fmt(get(x,'memory_seconds'))+'s'],['Execution time',x=>fmt(get(x,'elapsed_seconds'))+'s']];
-$('tableHead').innerHTML='<tr><th>Metric</th>'+agents.map(a=>`<th>${a[0]}</th>`).join('')+'</tr>';$('tableBody').innerHTML=rows.map(([label,fn])=>`<tr><td>${label}</td>${agents.map(a=>`<td>${fn(a[1])}</td>`).join('')}</tr>`).join('');$('finalOutput').textContent=preferred.final_output||'No final report was returned.';const steps=preferred.step_outputs||{};$('stepOutput').textContent=JSON.stringify(steps,null,2)||'No step details returned.';$('rawOutput').textContent=JSON.stringify(data,null,2);$('reportStatus').textContent=preferred.completed?'✓ Requirements verified':'Review execution output';
-const led=(r.mea||{}).ledger;$('roleBody').innerHTML=led?Object.entries(led).map(([role,x])=>`<tr><td>${role}</td><td>${fmt(x.calls)}</td><td>${fmt(x.input_tokens)}</td><td>${fmt(x.output_tokens)}</td><td>${(100*(x.token_share||0)).toFixed(1)}%</td><td>${fmt(x.seconds)}</td><td>${x.model||'rule-based'}</td></tr>`).join(''):'<tr><td colspan="7">Run MEA to see its cost by role.</td></tr>';}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=n=>typeof n==='number'?n.toLocaleString(undefined,{maximumFractionDigits:2}):esc(n??'—');
+['Plan a product launch','Plan a simple calculator program','Design a library management system'].forEach(t=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=t;b.onclick=()=>$('task').value=t;$('chips').appendChild(b)});
+backend.onchange=()=>$('model').disabled=backend.value!=='ollama';
+const row=r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>';
+function render(data){const r=data.results||{},A=[['Baseline',r.baseline],['Memory',r.memory],['MEA',r.mea]].filter(a=>a[1]);
+const lane=(n,body)=>`<div class="lane" style="--c:var(--${n})"><b>${n}</b>${body}</div>`;
+$('lanes').innerHTML=A.map(([n,x])=>lane(n,`<div class="cells" role="img" aria-label="${fmt(x.verified_steps)} of ${data.steps} verified, ${fmt(x.repeated_steps||0)} repeated">`+Array.from({length:data.steps},(_,i)=>`<i class="${i<(x.verified_steps||0)?'ok':''}"></i>`).join('')+'<i class="re"></i>'.repeat(x.repeated_steps||0)+'</div>')).join('');
+const max=Math.max(1,...A.map(a=>a[1].peak_prompt_tokens||0));
+$('tapes').innerHTML=A.map(([n,x])=>lane(n,`<div><div class="track"><div class="fill" style="width:${(x.peak_prompt_tokens||0)/max*100}%"></div></div>${fmt(x.peak_prompt_tokens)} tokens</div>`)).join('');
+const top=Math.max(1,...A.flatMap(a=>a[1].prompt_series||[])),len=Math.max(2,...A.map(a=>(a[1].prompt_series||[]).length));
+$('graph').innerHTML='<svg viewBox="-4 -4 608 188" width="100%" role="img" aria-label="Prompt tokens per call">'+A.map(([n,x])=>`<polyline fill="none" stroke="var(--${n})" stroke-width="3" points="${(x.prompt_series||[]).map((v,i)=>i*600/(len-1)+','+(180-v/top*180)).join(' ')}"/>`).join('')+'</svg>'+A.map(a=>`<b style="color:var(--${a[0]});margin-right:14px">${a[0]}</b>`).join('')+`Highest: ${fmt(top)} tokens`;
+const M=[['Completed','completed'],['Verified steps','verified_steps'],['LLM calls','llm_calls'],['Rejected attempts','rejected_attempts'],['Replans','replans'],['Repeated steps','repeated_steps'],['Input tokens','input_tokens'],['Output tokens','output_tokens'],['Facts recalled','facts_recalled'],['Facts total','facts_total'],['Memory overhead (s)','memory_seconds'],['Execution time (s)','elapsed_seconds']];
+$('table').innerHTML='<tr><th>Metric</th>'+A.map(a=>`<th>${a[0]}</th>`).join('')+'</tr>'+M.map(([l,k])=>row([l,...A.map(a=>k==='completed'?(a[1][k]?'Yes':'No'):fmt(a[1][k]))])).join('');
+const led=(r.mea||{}).ledger;$('roles').innerHTML=led?row(['Role','Calls','In tokens','Out tokens','Share','Seconds','Model'])+Object.entries(led).map(([k,x])=>row([esc(k),fmt(x.calls),fmt(x.input_tokens),fmt(x.output_tokens),(100*(x.token_share||0)).toFixed(1)+'%',fmt(x.seconds),esc(x.model||'rule-based')])).join(''):row(['Run MEA to see its cost by role.']);
+const p=r.memory||r.mea||r.baseline||{};$('runMeta').textContent=`${data.backend} backend, ${data.model?data.model+', ':''}${data.steps} steps`;
+$('finalOutput').textContent=p.final_output||'No final report was returned.';$('stepOutput').textContent=JSON.stringify(p.step_outputs||{},null,2);$('rawOutput').textContent=JSON.stringify(data,null,2)}
+$('taskForm').onsubmit=async e=>{e.preventDefault();const b=$('runBtn'),s=$('status');b.disabled=true;b.textContent='Running…';$('stopBtn').style.display='inline-block';s.style.display='block';s.className='status';s.textContent='Running the agents. Ollama may take a few minutes.';$('results').style.display='none';
+try{const res=await fetch('/run',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({task:$('task').value,steps:Number($('steps').value),backend:backend.value,agents:$('agents').value,conflict:$('conflict').checked,decay:$('decay').checked,model:$('model').value.trim()})});const d=await res.json();if(!res.ok)throw Error(d.error||'Run failed');$('results').style.display='block';render(d);s.textContent='Run finished. Results are below.';$('results').scrollIntoView({behavior:'smooth'})}
+catch(err){s.className='status error';s.textContent=err.message}finally{b.disabled=false;b.textContent='Run comparison';$('stopBtn').style.display='none'}};
+$('stopBtn').onclick=()=>fetch('/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});
+fetch('/charts-list').then(r=>r.json()).then(l=>{const box=$('savedCharts');box.textContent=l.length?'':'No charts yet. Run: python -m benchmarks.make_charts';l.forEach(n=>{const im=document.createElement('img');im.src='/charts/'+encodeURIComponent(n);im.alt=n;box.appendChild(im)})}).catch(()=>$('savedCharts').textContent='Charts unavailable.');
 </script></body></html>"""
 
 class Handler(BaseHTTPRequestHandler):
@@ -89,6 +114,13 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         if path == "/memory":
             return self.send_data(200, render(DATA), "text/html; charset=utf-8")
+        if path == "/lab":
+            return self.send_data(200, memory_lab.PAGE, "text/html; charset=utf-8")
+        if path == "/lab-data":
+            q = parse_qs(urlparse(self.path).query)
+            try: budget = min(4000, max(100, int(q.get("budget", ["2000"])[0])))
+            except ValueError: budget = 2000
+            return self.send_data(200, memory_lab.view(DATA, q.get("file", [""])[0], budget))
         if path == "/charts-list":
             return self.send_data(200, sorted(p.name for p in CHARTS.glob("*.svg")) if CHARTS.is_dir() else [])
         m = re.fullmatch(r"/charts/([A-Za-z0-9_.-]+\.svg)", path)
@@ -101,7 +133,7 @@ class Handler(BaseHTTPRequestHandler):
         try: length = max(0, int(self.headers.get("Content-Length") or 0))
         except ValueError: length = 0
         raw_body = self.rfile.read(min(length, 65536))      # read first: replying with an unread body can reset the connection
-        if path not in ("/run", "/stop"): return self.send_data(404, {"error": "Not found"})
+        if path not in ("/run", "/stop", "/forget"): return self.send_data(404, {"error": "Not found"})
         # Only this page may start a run. A request from another website (CSRF) or through a
         # rebound DNS name is refused; JSON is required so browsers must send a preflight first.
         port = self.server.server_address[1]
@@ -113,6 +145,15 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_data(403, {"error": "Forbidden origin."})
         if not (self.headers.get("Content-Type") or "").lower().startswith("application/json"):
             return self.send_data(415, {"error": "Send JSON."})
+        if path == "/forget":
+            if not RUN_LOCK.acquire(blocking=False): return self.send_data(409, {"error": "A task is running."})
+            try:
+                req = json.loads(raw_body)
+                done = memory_lab.forget(DATA, str(req.get("file")), str(req.get("id")))
+                return self.send_data(200, {"forgotten": done})
+            except (ValueError, AttributeError):
+                return self.send_data(400, {"error": "Bad request."})
+            finally: RUN_LOCK.release()
         if path == "/stop":
             p = CURRENT["proc"]
             if p is None or p.poll() is not None: return self.send_data(200, {"stopped": False})
@@ -138,8 +179,13 @@ class Handler(BaseHTTPRequestHandler):
                 before = set(DATA.glob("*_comparison.json"))
                 cmd = [sys.executable, str(SOLVE), task, "--steps", str(steps), "--only", AGENTS[agents], "--llm", backend]
                 if backend == "ollama": cmd += ["--model", model]
+                extra = ["--conflict-check"] if req.get("conflict") is True else []
+                if req.get("decay") is True: extra += ["--decay", "4"]
                 if "--memory" in sys.argv:          # python frontend.py --memory
                     cmd += ["--memory-hook", "open", "--track-decisions"]
+                elif extra:
+                    cmd += ["--memory-hook", "open"]
+                cmd += extra
                 env = dict(os.environ)
                 env.setdefault("LH_TIMEOUT", "300")        # one stuck model call cannot block the run for 15 minutes
                 CURRENT["stopped"] = False

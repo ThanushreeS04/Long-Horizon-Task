@@ -1,0 +1,73 @@
+{
+  "run-20261224-144941508325": {
+    "task_id": "run-20261224-144941508325",
+    "goal": "hi",
+    "success_criteria": [],
+    "status": "in_progress",
+    "plan": [
+      {
+        "id": "step-1",
+        "description": "Initiate contact",
+        "operation": "llm_step",
+        "expected": "FACT-1",
+        "code": "K1-8592",
+        "final": false,
+        "required_codes": []
+      },
+      {
+        "id": "step-2",
+        "description": "Establish rapport",
+        "operation": "llm_step",
+        "expected": "FACT-2",
+        "code": "K2-4205",
+        "final": false,
+        "required_codes": []
+      },
+      {
+        "id": "step-3",
+        "description": "Define communication goals",
+        "operation": "llm_step",
+        "expected": "FACT-3",
+        "code": "K3-28f3",
+        "final": false,
+        "required_codes": []
+      },
+      {
+        "id": "step-4",
+        "description": "Engage in dialogue",
+        "operation": "llm_step",
+        "expected": "FACT-4",
+        "code": "K4-175a",
+        "final": false,
+        "required_codes": []
+      },
+      {
+        "id": "step-5",
+        "description": "Compile the final report",
+        "operation": "llm_step",
+        "expected": "FACT-5",
+        "code": "K5-5054",
+        "final": true,
+        "required_codes": [
+          "K1-8592",
+          "K2-4205",
+          "K3-28f3",
+          "K4-175a"
+        ]
+      }
+    ],
+    "pending_step_ids": [
+      "step-1",
+      "step-2",
+      "step-3",
+      "step-4",
+      "step-5"
+    ],
+    "step_history": [],
+    "errors": [],
+    "findings": [],
+    "summary": "",
+    "created_at": "2026-12-24T09:20:13+00:00",
+    "updated_at": "2026-12-24T09:20:13+00:00"
+  }
+}

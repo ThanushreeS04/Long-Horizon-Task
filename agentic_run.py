@@ -53,7 +53,7 @@ def build_parser():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("task", nargs="?", help="the task (asked for if omitted; not needed with --resume)")
     ap.add_argument("--steps", type=int, default=6, help="plan length including the final report")
-    ap.add_argument("--llm", default="mock", choices=["mock", "ollama", "anthropic"])
+    ap.add_argument("--llm", default="mock", choices=["mock", "ollama", "anthropic", "gemini"])
     ap.add_argument("--model", help="model name for every role")
     ap.add_argument("--manager-model", help="different model for manager, planner and replanner")
     ap.add_argument("--executor-model", help="different model for the executor")

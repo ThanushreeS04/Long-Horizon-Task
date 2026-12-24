@@ -157,6 +157,12 @@ class GeminiLLM:
                     time.sleep(wait)
                     continue
                 raise RuntimeError(f"Gemini API error {exc.code}: {detail}") from exc
+            except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+                if wait is not None:                 # slow or dropped connection
+                    print(f"(no reply from Gemini, waiting {wait}s)", end=" ", flush=True)
+                    time.sleep(wait)
+                    continue
+                raise RuntimeError(f"Could not reach Gemini: {exc}") from exc
         parts = ((data.get("candidates") or [{}])[0].get("content") or {}).get("parts") or []
         text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
         usage = data.get("usageMetadata", {})

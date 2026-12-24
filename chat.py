@@ -21,7 +21,12 @@ def main():
             break
         if not question:
             break
-        agentic_run.main([question, "--quiet", *extra])
+        try:
+            agentic_run.main([question, "--quiet", *extra])
+        except KeyboardInterrupt:
+            print("\nStopped this question.")
+        except RuntimeError as exc:
+            print(f"\nCould not answer: {str(exc)[:600]}\nTry again, or use another --model.")
 
 
 if __name__ == "__main__":

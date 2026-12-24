@@ -47,6 +47,7 @@ class MemoryItem:
     created: str = field(default_factory=_now)
     seq: int = 0                       # insertion order (recency without clocks)
     uses: int = 0
+    last_used: int = 0               # newest seq at the time it was last shown
 
 
 class ItemStore:
@@ -177,9 +178,59 @@ def bm25_scores(query, docs, k1=1.5, b=0.75):
     return out
 
 
+ASSIGN = re.compile(r"\b([A-Za-z_][\w.-]*)[ \t]*=[ \t]*([\w./-]*\w)")
+
+
+# (pattern, group holding the name, group holding the value). Only these sentence forms are caught.
+_V = r"([\w./-]*\w)"
+SENTENCES = [(re.compile(p, re.I), n, v) for p, n, v in (
+    (rf"\bnow use {_V} as the (\w+)", 2, 1),
+    (r"\bthe (\w+) chosen is " + _V, 1, 2),
+    (r"\b(\w+) is now " + _V, 1, 2),
+    (r"\b(?:changed|switched) (?:the )?(\w+) (?:from [\w./-]+ )?to " + _V, 1, 2))]
+
+
+def assignments(text):
+    """(name, value) pairs stated in a piece of text."""
+    found = ASSIGN.findall(text)
+    for pattern, n, v in SENTENCES:
+        found += [(x.group(n), x.group(v)) for x in pattern.finditer(text)]
+    return found
+
+
+def value_history(items):
+    """{name: [values in the order they were saved]}."""
+    history = {}
+    for item in sorted(items, key=lambda i: i.seq):
+        if item.kind in ("fact", "decision"):
+            for name, value in assignments(item.text):
+                values = history.setdefault(name.lower(), [])
+                if not values or values[-1] != value.lower():
+                    values.append(value.lower())
+    return history
+
+
+def find_conflicts(items):
+    """Items of one task that give the same name different values ('db = sqlite').
+    Returns [(old_item, new_item, name)]. Read-time only: nothing is changed on disk,
+    so if the newer item is rolled back the older one counts again."""
+    latest, found = {}, []
+    for item in sorted(items, key=lambda i: i.seq):
+        if item.kind not in ("fact", "decision"):
+            continue
+        for name, value in assignments(item.text):
+            key = (item.evidence.get("task"), name.lower())
+            if key in latest and latest[key][1] != value.lower():
+                found.append((latest[key][0], item, name.lower()))
+            latest[key] = (item, value.lower())
+    return found
+
+
 class Retriever:
     def __init__(self, w_rel=0.55, w_rec=0.20, w_imp=0.25, pin_kinds=("constraint",),
-                 item_chars=240):
+                 item_chars=240, half_life=0, check_conflicts=False):
+        self.half_life, self.check_conflicts = half_life, check_conflicts
+        self.conflicts = []
         self.w_rel, self.w_rec, self.w_imp = w_rel, w_rec, w_imp
         self.pin_kinds, self.item_chars = pin_kinds, item_chars
 
@@ -190,10 +241,22 @@ class Retriever:
         rel = bm25_scores(query, {i.id: i.text for i in act})
         top = max(rel.values()) or 1.0
         hi = max(i.seq for i in act) or 1
+        penalty = {}
+        self.conflicts = []
+        if self.check_conflicts:
+            for old, new_item, name in find_conflicts(act):
+                self.conflicts.append({"name": name, "old": old.id, "new": new_item.id})
+                # an item that only states the old value is hidden; a longer one is pushed down
+                penalty[old.id] = 0.0 if len(assignments(old.text)) == 1 and len(old.text) < 80 else 0.3
+            act = [i for i in act if penalty.get(i.id) != 0.0]
         scored = []
         for i in act:
             s = (self.w_rel * rel[i.id] / top + self.w_rec * i.seq / hi
                  + self.w_imp * i.importance)
+            if self.half_life:                         # unused memories fade
+                idle = hi - max(i.seq, i.last_used)
+                s *= 0.5 ** (idle / self.half_life)
+            s *= penalty.get(i.id, 1.0)
             if i.step_id and i.step_id in boost_steps:     # known dependency: always competitive
                 s += 0.5
             scored.append((s, i))
@@ -231,6 +294,8 @@ class Retriever:
                 used += size
         kept_ids = {i.id for i in kept}
         dropped = [i.id for i in everything if i.id not in kept_ids]
+        newest = max((i.seq for i in everything), default=0)
         for i in kept:
             i.uses += 1
+            i.last_used = newest
         return render(kept, dropped)
