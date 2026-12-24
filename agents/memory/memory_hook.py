@@ -14,7 +14,11 @@ from agents.memory.memory_items import STALE, ItemStore, Retriever, bm25_scores
 from agents.memory.memory_trust import sanitize_untrusted
 
 
-DECISION = re.compile(r"(?m)^[ \t]*DECISION[ \t]+([\w.-]+)[ \t]*=[ \t]*(.+?)[ \t\r]*$")
+DECISION = re.compile(r"(?m)^[ \t>*-]*(?:DECISION|Decision)\*{0,2}:?\*{0,2}[ \t]+([\w.-]+)"
+                      r"[ \t]*=[ \t]*(.+?)[ \t*\r]*$")     # tolerates bullets, bold and 'Decision:'
+DECISION_RULE = ("If this step settles a choice, or changes an earlier one, add it as an extra last "
+                 "line in exactly this form: DECISION <name> = <value> "
+                 "(for example: DECISION database = sqlite).")
 REQUEST = re.compile(r"(?m)^[ \t]*RECALL[ \t]+([ms]\d+)[ \t\r]*$")
 FILLER = re.compile(r"\b(the|a|an|is|are|was|were|of|that|this)\b ?", re.I)
 FOOTER_CHARS = 150          # room kept for the 'not shown' line
@@ -135,8 +139,8 @@ class MemoryHook:
                         if i in view.items and i not in recalled}
         if self.recall_on_request and self.offered:
             lines.append("To read an item that is not shown, reply with a line: RECALL <id>")
-        if self.track_decisions:
-            lines.append("To record or change a decision, write a line: DECISION <name> = <value>")
+        if self.track_decisions and not step.get("final"):
+            contract["reply_rule"] = DECISION_RULE   # goes after the step's own reply rules
         self.last_context = lines
         entry = {"step": step["id"], "budget_chars": budget,
                  "shown": [i.id for i in view.items.values() if i.uses > uses[i.id]],

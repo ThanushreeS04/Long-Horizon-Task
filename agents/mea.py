@@ -40,6 +40,8 @@ class Executor:
         if contract["last_rejection"]:
             lines += ["", f"Your previous attempt was rejected. {contract['last_rejection']}"]
         lines += ["", contract.get("rules") or step_rules(step)]   # natural mode supplies its own rules
+        if contract.get("reply_rule"):
+            lines.append(contract["reply_rule"])
         return "\n".join(lines)
 
     def run(self, goal, contract, step, stats):
